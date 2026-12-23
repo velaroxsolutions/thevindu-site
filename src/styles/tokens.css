@@ -13,6 +13,10 @@
   --iris: light-dark(#6A4DFF, #8F79FF);    /* the one accent */
   --glow: light-dark(#B8A9FF, #43348F);    /* selected words */
   --hollow: light-dark(#8C8EA3, #767991);  /* the edge of an empty point */
+  --sea: light-dark(#D3D4DE, #464960);     /* the planet's pale dots */
+  --ball-lit: light-dark(#FFFFFF, #23263A);
+  --ball: light-dark(#EEEFF4, #161826);
+  --ball-edge: light-dark(#E4E5EC, #11131F);
   --night: #0C0D16;                        /* dark in both themes */
   --paper: #FFFFFF;                        /* white in both themes */
 

@@ -45,6 +45,7 @@ A test reads this table and fails if the code breaks it, so the map and the code
 | Node’s own test runner | Runs the tests. Nothing extra to install |
 | Fontsource | Keeps the fonts on the site, so nothing loads from Google |
 | resvg | Draws the picture people see when a page is shared |
+| Playwright | Opens the finished site in a real browser and tries it, on five screen sizes |
 | GitHub Actions | Runs the checks on every pull request |
 | Vercel | Hosts the site, and makes a test link for every pull request |
 
@@ -70,20 +71,18 @@ A mistake stops the build with a message like `src/words/islands.yaml, line 34: 
 
 | File | Its job, in one line |
 | --- | --- |
-| `sphere` | The maths that turns a place on the planet into a spot on the screen |
-| `plots` | Decides where each landmark stands, so none overlap |
-| `ground` | The dots that make the sea and the islands |
-| `drawings` | The rook, the hammer and every other small picture |
-| `landmarks` | Builds flags, trees and signs out of dots |
-| `threads` | The arcs between related things |
-| `timeline` | What exists on each date |
-| `camera` | Where the planet sits and which way it faces, for each stop |
-| `labels` | Names under landmarks and islands |
-| `hands` | Dragging, pointing and tapping |
-| `paint` | Sends the dots to the screen |
+| `Planet.astro` | Its place on the page |
 | `index` | Starts it all and runs each frame |
+| `scene` | What every part shares: where the planet is, and how a dot is described |
+| `sphere` | The maths that turns a place on the planet into a spot on the screen |
+| `ground` | The dots that make the sea and the islands |
+| `camera` | Where the planet sits and which way it faces, for each stop |
+| `hands` | Dragging |
+| `paint` | Sends the dots to the screen |
 
-`sphere`, `plots` and `timeline` are pure maths: same input, same answer, nothing on screen. That makes them the easiest to test and to understand first.
+**The main idea:** a dot is a small rule. Given the scene right now, it says where it is and how it looks. The ground, the flags and the threads are all lists of dots, and `paint` draws them without knowing which is which. So a new kind of thing on the planet never means touching the drawing code.
+
+`sphere` is pure maths: same input, same answer, nothing on screen. That makes it the easiest to test and to understand first.
 
 ## Adding to the planet
 
