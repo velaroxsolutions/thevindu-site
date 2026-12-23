@@ -4,7 +4,7 @@ My personal site, being rebuilt from scratch. One planet, with everything I do s
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321, updates as you type
+npm run dev      # http://localhost:4321, with a button to edit the words right on the page
 npm run verify   # types, build and tests
 
 npx playwright install chromium   # once, for the next one

@@ -71,7 +71,7 @@ const { words } = Astro.props;
       open(false);
       button.focus();
     }
-    const typing = (event.target as Element).closest?.('input, textarea, dialog, [contenteditable]');
+    const typing = (event.target as Element).closest?.('input, textarea, dialog');
     if (event.key === '/' && !typing) {
       event.preventDefault();
       open(true);

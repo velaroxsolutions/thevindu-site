@@ -32,7 +32,7 @@ The words never know the planet exists, and the planet never has words typed ins
 | `src/components/` | Parts used on more than one page | Knows nothing about the planet | `check`, `live`, `styles`, `photos` |
 | `src/pages/` | One file per page address | Layout only | `check`, `live`, `world`, `planet`, `styles`, `components` |
 
-`tests/` holds the checks that run on every change: a bug gets a test before it gets a fix. `docs/` holds these docs, which change in the same pull request as the code.
+`tools/` holds edit mode, which only `npm run dev` turns on. `tests/` holds the checks that run on every change: a bug gets a test before it gets a fix. `docs/` holds these docs, which change in the same pull request as the code.
 
 A test reads this table and fails if the code breaks it, so the map and the code can’t drift apart. A folder shows up in the repo once a ticket needs it.
 
@@ -66,6 +66,8 @@ A test reads this table and fails if the code breaks it, so the map and the code
 | `drawings.yaml` | The names of the drawings a landmark can use |
 
 A mistake stops the build with a message like `src/words/islands.yaml, line 34: a date is a year or a month, like 2026 or 2026-09`.
+
+There are two ways to change words: open the file, or run `npm run dev` and press “Edit words” on the page. The button finds the words in the text files and changes only those. It isn’t part of the build, so the real site can’t have it.
 
 ## Inside the planet
 
