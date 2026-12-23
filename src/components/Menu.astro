@@ -1,0 +1,38 @@
+---
+// The bar at the top. It lists the islands, so a new island shows up here by itself.
+import ThemeButton from './ThemeButton.astro';
+import { islands, site } from '../check/words.ts';
+
+const path = Astro.url.pathname;
+const links = islands().filter((i) => !i.past);
+---
+<header class="noprint">
+  <div class="wrap">
+    <a class="name" href="/" aria-label={`${site().name}, home`}>{site().name}</a>
+    <nav aria-label="Main">
+      {links.map((i) => <a href={`/#${i.id}`} aria-current={i.more && path.startsWith(i.more.page) ? 'page' : undefined}>{i.name}</a>)}
+    </nav>
+    <slot />
+    <ThemeButton />
+    <a class="point" href="/cv" data-short-version>Skip to the point</a>
+  </div>
+</header>
+
+<style>
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--mist) 96%, transparent); backdrop-filter: blur(10px); }
+  .wrap { display: flex; align-items: center; gap: clamp(18px, 3vw, 38px); min-height: 68px; }
+  .name { margin-right: auto; padding: 12px 0; font: 600 1.1rem/1 var(--display); color: var(--ink); text-decoration: none; }
+  nav { display: flex; gap: clamp(16px, 2.4vw, 32px); }
+  nav a { position: relative; padding: 12px 0; font-size: 0.9375rem; text-decoration: none; }
+  nav a::after { content: ''; position: absolute; inset: auto 0 4px; height: 2px; background: var(--ink); scale: 0 1; transform-origin: left; transition: scale 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  nav a:is(:hover, [aria-current]) { color: var(--ink); }
+  nav a:is(:hover, [aria-current])::after { scale: 1; }
+  .point { padding: 4px 0; border-bottom: 2px solid var(--iris); font-weight: 600; font-size: 0.9375rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
+
+  @media (max-width: 720px) {
+    .wrap { flex-wrap: wrap; gap: 0 20px; padding-block: 6px 0; }
+    nav { order: 1; width: 100%; justify-content: space-between; gap: 14px; overflow-x: auto; }
+    nav a { padding: 10px 0; font-size: 0.84rem; white-space: nowrap; }
+    .point { display: none; }
+  }
+</style>

@@ -1,28 +1,71 @@
-/* How plain HTML looks before any part adds its own style. */
+/* How plain HTML looks, and the few pieces that show up on many pages.
+   Anything used in one place lives in that component instead. */
+@import '@fontsource/unbounded/latin-300.css';
 @import '@fontsource/unbounded/latin-600.css';
+@import '@fontsource/unbounded/latin-900.css';
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-600.css';
 @import '@fontsource/jetbrains-mono/latin-500.css';
 @import './tokens.css';
 
+/* ---- Plain HTML ---- */
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
-html { background: var(--mist); -webkit-text-size-adjust: 100%; }
-body { margin: 0; font: 400 1.0625rem/1.6 var(--body); color: var(--text); }
+html { background: var(--mist); -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 90px; }
+body { margin: 0; font: 400 1.0625rem/1.6 var(--body); color: var(--text); overflow-x: clip; }
 
-h1, h2, h3, p, ul, ol, figure { margin: 0; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
 h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
 h1 { font-size: clamp(2.1rem, 4.3vw, 3.75rem); }
 h2 { font-size: clamp(1.75rem, 3.3vw, 2.9rem); }
 h3 { font-size: 1.25rem; }
+p { text-wrap: pretty; }
+b, strong { font-weight: 600; color: var(--ink); }
 
-a { color: inherit; text-underline-offset: 0.22em; }
-a:hover { color: var(--iris); }
+a { color: inherit; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+a:hover { text-decoration-color: var(--iris); }
+button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--iris); outline-offset: 3px; }
+::selection { background: var(--glow); color: var(--ink); }
 
+/* ---- Pieces on many pages ---- */
 /* The centred column every page sits in. */
-.wrap { max-width: calc(var(--max) + var(--pad) * 2); margin-inline: auto; padding-inline: var(--pad); }
+.wrap { width: 100%; max-width: calc(var(--max) + var(--pad) * 2); margin-inline: auto; padding-inline: var(--pad); }
+/* The big heading at the top of a page, with a line under it. */
+.lead { padding-block: clamp(28px, 4vh, 48px) clamp(32px, 5vh, 64px); display: grid; gap: 20px; }
+.lead > p:last-child { font-size: 1.2rem; max-width: 36em; }
+/* Small grey facts: a month, a topic. */
+.meta { font-size: 0.9rem; color: var(--muted); }
+.meta a { margin-right: 8px; }
 
+.button { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border: 1px solid var(--ink); background: var(--ink); color: var(--mist); font: 600 0.9375rem/1 var(--body); text-decoration: none; }
+.button:hover { background: color-mix(in srgb, var(--ink) 82%, var(--iris)); }
+.button.quiet { background: none; color: var(--ink); }
+.button.quiet:hover { background: var(--ink); color: var(--mist); }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* The link to the next post or project. */
+.next { display: grid; gap: 4px; padding: 22px 24px; background: var(--surface); text-decoration: none; }
+.next span { color: var(--muted); font-size: 0.9rem; }
+.next b { font: 600 1.15rem/1.4 var(--display); }
+.next:hover b { text-decoration: underline; text-decoration-color: var(--iris); }
+
+/* Read out loud by screen readers, but not shown. */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Hidden until someone tabs to it with the keyboard. */
-.skip { position: fixed; left: 12px; top: -60px; padding: 10px 16px; background: var(--ink); color: var(--mist); }
+.skip { position: fixed; z-index: 50; left: 12px; top: -60px; padding: 10px 16px; background: var(--ink); color: var(--mist); }
 .skip:focus { top: 12px; }
+
+/* ---- Motion ---- */
+/* Paused with the motion button: nothing moves by itself. */
+html[data-motion='off'] { scroll-behavior: auto; }
+[data-motion='off'] :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+
+/* ---- Printing, for the résumé ---- */
+@media print {
+  :root { color-scheme: light !important; --mist: var(--paper); }
+  :is(.noprint, .skip) { display: none !important; }
+  .wrap { padding: 0; max-width: none; }
+}
