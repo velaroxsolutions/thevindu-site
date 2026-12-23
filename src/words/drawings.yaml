@@ -1,0 +1,28 @@
+# Every drawing a landmark can use. The shapes themselves are in src/planet/drawings.ts.
+
+trees: [oak, pine, palm]
+flags:
+  - book
+  - browser
+  - calendar
+  - campus
+  - cap
+  - cards
+  - circles
+  - database
+  - eiffel
+  - hammer
+  - journal
+  - medal
+  - mountains
+  - observatory
+  - person
+  - rook
+  - sport
+  - swim
+  - tictactoe
+  - timeline
+  - tower
+  - trophy
+  - video
+  - wave
