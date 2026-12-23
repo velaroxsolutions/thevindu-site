@@ -2,15 +2,14 @@
 // The front page: the headline, then every island with what stands on it.
 // It reads fine without the planet. The planet gets drawn over it in later tickets.
 import Page from '../components/Page.astro';
-import { home, islands, site } from '../check/words.ts';
+import { home, islands } from '../check/words.ts';
 import { world } from '../world/index.ts';
 
-const { name, description } = site();
 const words = home();
 const about = new Map(islands().map((i) => [i.id, i]));
 const { islands: all } = await world();
 ---
-<Page title={`${name} · ${words.headline}`} description={description}>
+<Page>
   <div class="wrap">
     <h1>{words.headline}</h1>
     <p>{words.who}</p>

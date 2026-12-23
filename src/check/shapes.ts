@@ -87,6 +87,8 @@ export const projects = z.array(
 
 export const earlier = z.array(z.strictObject({ title: text, line: text.optional() }));
 
+export const photos = z.array(z.strictObject({ file: z.string().regex(/\.jpg$/, 'a photo is a .jpg file'), alt: text }));
+
 const heading = z.strictObject({ title: text, line: text });
 
 export const pages = z.strictObject({

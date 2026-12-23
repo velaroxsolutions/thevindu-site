@@ -1,0 +1,75 @@
+---
+import Page from '../../components/Page.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
+import { pages, projects } from '../../check/words.ts';
+
+export const getStaticPaths = () =>
+  projects().map((project, i, all) => ({
+    params: { slug: project.id },
+    props: { project, next: all[(i + 1) % all.length] },
+  }));
+
+const { project, next } = Astro.props;
+const words = pages().projects;
+---
+<Page title={project.title} description={project.line}>
+  <article class="wrap">
+    <header class="lead">
+      <p class="meta"><a href="/projects">{words.title}</a></p>
+      <h1>{project.title}</h1>
+      <p>{project.line}</p>
+    </header>
+
+    <div class="top">
+      <div class="picture"><ProjectArt id={project.id} /></div>
+      <div class="facts">
+        <dl>
+          <dt>When</dt><dd>{project.when}</dd>
+          <dt>How</dt><dd>{project.built}</dd>
+          {project.tools.length > 0 && <><dt>Made with</dt><dd>{project.tools.join(', ')}</dd></>}
+        </dl>
+        {project.links.map((l) => <a class="button" href={l.page}>{l.words}</a>)}
+      </div>
+    </div>
+
+    <div class="both">
+      <section><h2>{words.worked}</h2><p>{project.worked}</p></section>
+      <section class="didnt"><h2>{words.didnt}</h2><p>{project.didnt}</p></section>
+    </div>
+
+    {project.story.map((part) => (
+      <section class="story"><h2>{part.heading}</h2>{part.words.trim().split(/\n\s*\n/).map((p) => <p>{p}</p>)}</section>
+    ))}
+
+    <a class="next" href={`/projects/${next.id}`}><span>Next</span><b>{next.title}</b></a>
+  </article>
+</Page>
+
+<style>
+  .top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; }
+  :is(.picture, .facts, .both section) { padding: clamp(24px, 3vw, 44px); background: var(--surface); }
+  .picture { --height: clamp(200px, 26vw, 330px); display: grid; align-items: center; }
+
+  .facts { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  dl { margin-bottom: auto; padding-bottom: 18px; }
+  dt { margin-bottom: 3px; color: var(--muted); font-size: 0.92rem; }
+  dd { line-height: 1.5; }
+  dd + dt { margin-top: 22px; }
+
+  .both { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+  .both h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 1.15rem; }
+  .both h2::before { content: ''; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--ink); background: var(--ink); }
+  .both .didnt h2::before { border-color: var(--muted); background: none; }
+  .both p { font-size: 1.1rem; }
+
+  .story { max-width: 720px; margin-top: 56px; }
+  .story h2 { margin-bottom: 14px; font-size: 1.5rem; }
+  .story p { font-size: 1.12rem; line-height: 1.7; }
+  .story p + p { margin-top: 1em; }
+
+  .next { margin: 56px 0 90px; }
+
+  @media (max-width: 900px) {
+    :is(.top, .both) { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

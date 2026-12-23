@@ -27,8 +27,9 @@ The words never know the planet exists, and the planet never has words typed ins
 | `src/check/` | Reads the words and posts, and stops the build if something is wrong | Every message says which file to fix | `words`, `posts` |
 | `src/world/` | Turns words and posts into one list of islands and landmarks | No drawing, no web page | `check`, `live` |
 | `src/planet/` | Draws the World | No words typed in | `world` |
-| `src/styles/` | Colours, fonts, photos and layout | Colours are named once | nothing |
-| `src/components/` | Parts used on more than one page | Knows nothing about the planet | `check`, `styles` |
+| `src/styles/` | Colours, fonts and layout used everywhere | Colours are named once | nothing |
+| `src/photos/` | My photos, already made small | A line in `photos.yaml` for each | nothing |
+| `src/components/` | Parts used on more than one page | Knows nothing about the planet | `check`, `styles`, `photos` |
 | `src/pages/` | One file per page address | Layout only | `check`, `live`, `world`, `planet`, `styles`, `components` |
 
 `tests/` holds the checks that run on every change: a bug gets a test before it gets a fix. `docs/` holds these docs, which change in the same pull request as the code.
@@ -58,6 +59,7 @@ A test reads this table and fails if the code breaks it, so the map and the code
 | `threads.yaml` | Which landmarks belong together |
 | `projects.yaml`, `earlier.yaml` | Projects with a page, and small ones without |
 | `pages.yaml` | Headings and lines on the other pages |
+| `photos.yaml` | The photos, and what’s in each one |
 | `resume.yaml` | The résumé and the short version |
 | `drawings.yaml` | The names of the drawings a landmark can use |
 

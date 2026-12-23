@@ -21,4 +21,5 @@ export const drawings = () => read('drawings.yaml', shapes.drawings);
 export const projects = () => read('projects.yaml', shapes.projects);
 export const earlier = () => read('earlier.yaml', shapes.earlier);
 export const pages = () => read('pages.yaml', shapes.pages);
+export const photos = () => read('photos.yaml', shapes.photos);
 export const resume = () => read('resume.yaml', shapes.resume);
