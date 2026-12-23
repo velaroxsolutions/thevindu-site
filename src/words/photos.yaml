@@ -1,0 +1,10 @@
+# The photos on the site. Drop a file in src/photos and add a line here.
+# alt says what's in the picture, for people who can't see it.
+# The first four also show on the About island.
+
+- { file: waterfall.jpg, alt: A waterfall stepping down over rocks through dense green forest }
+- { file: sunset.jpg, alt: A lone figure at the water’s edge as the sun sets gold over the sea }
+- { file: boat.jpg, alt: A yellow and blue passenger boat crossing turquoise water under a light sky }
+- { file: fruit.jpg, alt: "A cluster of green fruit hanging between long, spiked leaves" }
+- { file: harbour.jpg, alt: "A white tour boat moored in turquoise water, with ships on the horizon" }
+- { file: road.jpg, alt: A dirt road curving through dappled light under a canopy of trees }

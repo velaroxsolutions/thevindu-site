@@ -1,0 +1,59 @@
+---
+// A side screen with the newest projects. A switch shows what worked or what broke.
+import ProjectArt from '../ProjectArt.astro';
+import Side from './Side.astro';
+import { pages, projects, type IslandWords } from '../../check/words.ts';
+
+interface Props { island: IslandWords }
+const { island } = Astro.props;
+const words = pages().projects;
+const shown = projects().filter((p) => !p.earlier).slice(0, 4);
+---
+<Side island={island}>
+  <div class="switch" slot="top" role="group" aria-label="Show">
+    <button type="button" data-show="worked" aria-pressed="true">{words.worked}</button>
+    <button type="button" data-show="broke" aria-pressed="false">{words.broke}</button>
+  </div>
+  <ul class="projects">
+    {shown.map((p) => (
+      <li data-landmark={p.title}>
+        <a href={`/projects/${p.id}`}>
+          <ProjectArt id={p.id} />
+          <div><b>{p.title}</b><span class="worked">{p.worked}</span><span class="didnt">{p.didnt}</span></div>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Side>
+
+<script>
+  const list = document.querySelector('.projects');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.switch button');
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      // The class "broke" also makes the pictures fall apart. ProjectArt.astro does that.
+      list?.classList.toggle('broke', button.dataset.show === 'broke');
+    }),
+  );
+</script>
+
+<style>
+  .switch { display: inline-flex; border: 1.5px solid var(--ink); }
+  .switch button { min-height: 40px; padding: 0 12px; border: 0; background: none; font-weight: 600; font-size: 0.88rem; white-space: nowrap; transition: background 0.25s, color 0.25s; }
+  .switch [aria-pressed='true'] { background: var(--ink); color: var(--mist); }
+
+  ul { --height: 78px; display: grid; gap: 6px; }
+  a { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 16px; text-decoration: none; }
+  a:hover b { text-decoration: underline; text-decoration-color: var(--iris); text-underline-offset: 0.2em; }
+  b { display: block; line-height: 1.3; }
+  span { font-size: 0.92rem; line-height: 1.45; }
+  ul:not(.broke) .didnt, .broke .worked { display: none; }
+
+  @media (scripting: none) { .switch { display: none; } }
+  @media (max-width: 900px) {
+    a { grid-template-columns: 96px minmax(0, 1fr); }
+    .switch { width: 100%; }
+    .switch button { flex: 1; padding: 0 10px; font-size: 0.92rem; }
+  }
+</style>
