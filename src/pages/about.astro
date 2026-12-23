@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import Page from '../components/Page.astro';
+import { photos } from '../components/photos.ts';
+import { pages } from '../check/words.ts';
+
+const words = pages().about;
+const { chess } = words.numbers;
+---
+<Page title={words.title} description={words.intro}>
+  <div class="wrap">
+    <header class="lead"><h1>{words.title}</h1></header>
+    <p class="line">{words.line}</p>
+    <p class="intro">{words.intro}</p>
+    <div class="buttons"><a class="button quiet" href="/cv">My résumé</a></div>
+
+    <section id="numbers">
+      <h2>{words.numbers.title}</h2>
+      <p><b>{chess.number}</b> <a href={chess.page}>{chess.line}</a></p>
+    </section>
+
+    <section id="photos">
+      <h2>{words.photos.title}</h2>
+      <p>{words.photos.line}</p>
+      <div class="photos">
+        {photos().map((p) => <Image {...p} width={840} height={1120} widths={[280, 420, 840]} sizes="(max-width: 720px) 33vw, 200px" quality={72} loading="lazy" />)}
+      </div>
+      <div class="buttons">
+        {words.photos.links.map((l, i) => <a class:list={['button', { quiet: i > 0 }]} href={l.page}>{l.words}</a>)}
+      </div>
+    </section>
+  </div>
+</Page>
+
+<style>
+  .line { max-width: 24em; font: 600 clamp(1.5rem, 3vw, 2.5rem)/1.28 var(--display); letter-spacing: -0.02em; color: var(--ink); }
+  .intro { max-width: 36em; margin: 26px 0 24px; font-size: 1.2rem; }
+  section { padding-block: 28px 56px; }
+  h2 { margin-bottom: 14px; font-size: 1.6rem; }
+  .photos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 22px 0; }
+  .photos img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; transition: translate 0.25s; }
+  .photos img:hover { translate: 0 -6px; }
+
+  @media (max-width: 720px) {
+    .photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

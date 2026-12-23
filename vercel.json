@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/about.html", "destination": "/about", "permanent": true },
+    { "source": "/cv.html", "destination": "/cv", "permanent": true },
+    { "source": "/log", "destination": "/#now", "permanent": true },
+    { "source": "/photos", "destination": "/about#photos", "permanent": true },
+    { "source": "/work", "destination": "/projects", "permanent": true },
+    { "source": "/work.html", "destination": "/projects", "permanent": true },
+    { "source": "/work-aperis.html", "destination": "/projects/aperis", "permanent": true },
+    { "source": "/work/:slug", "destination": "/projects/:slug", "permanent": true },
+    { "source": "/notes", "destination": "/lessons", "permanent": true },
+    { "source": "/notes/:slug*", "destination": "/lessons", "permanent": true },
+    { "source": "/library", "destination": "/lessons", "permanent": true },
+    { "source": "/library.html", "destination": "/lessons", "permanent": true },
+    { "source": "/library/templates", "destination": "/lessons", "permanent": true },
+    { "source": "/library-templates.html", "destination": "/lessons", "permanent": true },
+    { "source": "/library-books.html", "destination": "/research", "permanent": true },
+    { "source": "/library-courses.html", "destination": "/research", "permanent": true },
+    { "source": "/library/:slug*", "destination": "/research", "permanent": true }
+  ]
+}
