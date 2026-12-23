@@ -1,0 +1,25 @@
+---
+// Thev's writing page. Not linked anywhere and hidden from search. Nothing saves without the password.
+import Base from '../layouts/Base.astro';
+---
+<Base title="Write" description="Private writing page.">
+  <meta name="robots" content="noindex" slot="head">
+  <div class="wrap write">
+    <form id="write">
+      <div class="row"><h1 style="font-size:2rem;margin-right:auto">Write</h1><button class="btn line" type="button" id="load">Edit an old one</button></div>
+      <label id="pick" hidden>Which one?<select></select></label>
+      <label>Where does it go?<select id="w-type"><option value="lessons">Lessons</option><option value="research">Research</option></select></label>
+      <label>Title<input id="w-title" required maxlength="120" autocomplete="off"></label>
+      <label>Short name <small>Shows on its tree on the planet. Two or three words.</small><input id="w-short" maxlength="30" autocomplete="off"></label>
+      <label>Hashtags <small>Separate them with commas.</small><input id="w-tags" placeholder="AI, focus" autocomplete="off"></label>
+      <div class="tools row" role="group" aria-label="Formatting"><button type="button" data-f="bold"><b>B</b></button><button type="button" data-f="list">List</button><button type="button" data-f="head">Heading</button><button type="button" data-f="link">Link</button></div>
+      <label>Your lesson <small>Leave an empty line between paragraphs.</small><textarea id="w-body" required maxlength="50000"></textarea></label>
+      <label class="check"><input type="checkbox" id="w-draft"> Keep it hidden for now</label>
+      <label>Password<input id="w-pass" type="password" autocomplete="current-password"></label>
+      <div class="row"><button class="btn" type="submit">Publish</button><button class="btn line" type="button" id="copy">Copy it</button></div>
+      <p id="said" role="status"></p>
+    </form>
+    <div class="seen" aria-label="Preview"><p class="meta" id="p-tags">Your hashtags</p><h2 id="p-title">Your title</h2><div class="prose" id="p-body"><p>It shows up here as you type.</p></div></div>
+  </div>
+  <script>import '../scripts/write';</script>
+</Base>

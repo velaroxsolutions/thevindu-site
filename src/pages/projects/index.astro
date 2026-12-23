@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import Glyph from '../../components/Glyph.astro';
+import { PAGES } from '../../lib/text';
+import { PROJECTS, EARLIER, NEXT } from '../../data/projects';
+---
+<Base title="Projects" description="What I’ve built, what worked and what didn’t.">
+  <div class="wrap">
+    <header class="lead"><h1>Projects</h1><p>{PAGES.projects.line}</p></header>
+    <div class="cards three">
+      {PROJECTS.filter((p) => !p.earlier).map((p, i) => i === 0 ? (
+        <a class="card big" href={`/projects/${p.id}`}><div><h2 style="font-size:clamp(1.8rem,3vw,2.6rem)">{p.title}</h2><p>{p.line}</p><ul class="wd"><li><span class="vh">Worked: </span>{p.worked}</li><li class="no"><span class="vh">Didn’t: </span>{p.didnt}</li></ul><p class="built">{p.built}</p></div><Glyph id={p.id} /></a>
+      ) : (
+        <a class="card" href={`/projects/${p.id}`}><Glyph id={p.id} /><h2 style="font-size:1.25rem">{p.title}</h2><p>{p.line}</p><ul class="wd"><li><span class="vh">Worked: </span>{p.worked}</li><li class="no"><span class="vh">Didn’t: </span>{p.didnt}</li></ul><p class="built">{p.built}</p></a>
+      ))}
+    </div>
+    <section class="earlier"><h2>Earlier projects</h2><ul>
+      {PROJECTS.filter((p) => p.earlier).map((p) => <li><b><a href={`/projects/${p.id}`}>{p.title}</a></b><p>{p.line}</p></li>)}
+      {EARLIER.map((p) => <li><b>{p.title}</b>{p.line && <p>{p.line}</p>}</li>)}
+    </ul></section>
+    <section class="shelf" id="next"><h2>{PAGES.projects.next}</h2><ul class="docs" style="margin-top:14px">{NEXT.map((s) => <li><b>{s.title}</b><p>{s.line}</p></li>)}</ul></section>
+  </div>
+</Base>

@@ -1,29 +1,28 @@
-// Single source of truth for identity, links and navigation.
-// Swap the placeholders here and every page picks them up.
+// Identity, links and navigation. Every page reads from here.
 export const SITE = {
-  url: 'https://thevindu.dev', // TODO: your real domain
-  name: 'Thevindu Nagasinghe',
-  short: 'THEV',
-  // The +site tag lands in the same inbox — filter on it in Gmail to see what came from here.
-  // Never written into the HTML as-is; see lib/email.ts.
+  url: 'https://thevindu.velarox.app',
+  name: 'thev',
+  full: 'Thevindu Nagasinghe',
+  // The +site tag lands in the same inbox. Never written into the HTML as-is; see lib/email.ts.
   email: 'thevindu.edu+site@gmail.com',
   location: 'Edmonton, Alberta',
-  timezone: 'America/Edmonton',
-  description:
-    'I build software and AI tools under Velarox, and share what I learn along the way. Computer engineering at the University of Alberta.',
-  resumePdf: '/resume.pdf', // drop the file in /public
-  // Shown in the header, contact block, menu and footer.
+  handle: '@thev_build',
   socials: [
-    { label: 'GitHub', href: 'https://github.com/thevindun' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/thevindu-nagasinghe-9ba2a4342' },
-    { label: 'Pexels', href: 'https://www.pexels.com/@thevindu19/' },
+    { label: 'GitHub', href: 'https://github.com/thevindun' },
+    { label: 'Instagram', href: 'https://www.instagram.com/thev_build' },
+    { label: 'YouTube', href: 'https://www.youtube.com/@thev_build' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@thev_build' },
+    { label: 'X', href: 'https://x.com/thev_build' },
   ],
 } as const;
 
+// The menu, the lands on the planet and the homepage sections all use these same names.
+// `at` is the page that belongs to each section.
 export const NAV = [
-  { href: '/work', label: 'Work' },
-  { href: '/log', label: 'Log' },
-  { href: '/library', label: 'Library' },
-  { href: '/photos', label: 'Photos' },
-  { href: '/about', label: 'About' },
+  { href: '/#now', label: 'Now', at: '' },
+  { href: '/#lessons', label: 'Lessons', at: '/lessons' },
+  { href: '/#projects', label: 'Projects', at: '/projects' },
+  { href: '/#research', label: 'Research', at: '/research' },
+  { href: '/#about', label: 'About', at: '/about' },
 ] as const;

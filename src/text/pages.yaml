@@ -1,0 +1,25 @@
+# Words on the other pages.
+description: "I build apps, and share what I learn along the way."
+open: "Open to Summer 2027 internships: forward deployed, solutions and AI engineering"
+
+lessons:
+  line: "Things I’ve learned so far, mostly by getting them wrong first."
+projects:
+  line: "Everything here is built under Velarox, the name I make things under. The filled point is what worked. The hollow one is what didn’t."
+  next: Next, after Aperis
+research:
+  line: "Things I got curious about and looked into."
+  reading: They’re in my Notion.
+  readingLine: "Want my raw reading notes?"
+speak:
+  line: Think something here is wrong? I’d like to know.
+  button: Tell me
+about:
+  intro: "I’m Thev. I study computer engineering at the University of Alberta and build things under the name Velarox. I moved from Sri Lanka to Edmonton for university. I’m quiet until you know me."
+  line: "I take apps from idea to launch, then share what worked and what didn’t."
+  numbers: My numbers
+  github: contributions on GitHub this past year
+  french: "days of French in a row, one dot each"
+  chess: My FIDE chess rating
+  photosTitle: My photos
+  photos: "Mostly nature, with more than 72,500 views so far. They’re free to use for anything."

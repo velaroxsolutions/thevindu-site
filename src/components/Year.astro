@@ -1,0 +1,17 @@
+---
+// A year of GitHub in points: hollow = a day off, bigger and stronger = a busier day.
+// `weeks` draws only the last few, big enough to read on a phone.
+import type { Day } from '../lib/live/contributions';
+interface Props { days: Day[]; weeks?: number }
+const { days: all, weeks } = Astro.props;
+const at = (d: string) => new Date(d + 'T00:00:00Z');
+const tail = at(all[all.length - 1].d).getUTCDay() + 1;
+const days = weeks ? all.slice(-((weeks - 1) * 7 + tail)) : all;
+const off = at(days[0].d).getUTCDay(), S = 22, TOP = 26, R = [4.2, 6, 7.4, 8.8, 10];
+const cols = Math.ceil((days.length + off) / 7);
+const months = days.flatMap((x, i) => (at(x.d).getUTCDate() === 1 && Math.floor((i + off) / 7) < cols - 1 ? [{ x: Math.floor((i + off) / 7) * S, t: at(x.d).toLocaleDateString('en-CA', { timeZone: 'UTC', month: 'short' }).replace('.', '') }] : []));
+---
+<svg class={`year ${weeks ? 'short' : 'full'}`} data-start={days[0].d} viewBox={`0 0 ${cols * S} ${TOP + 7 * S}`} aria-hidden="true">
+  {months.map((m) => <text x={m.x} y="14">{m.t}</text>)}
+  {days.map((x, i) => { const k = i + off; return <circle class={`l${x.l}`} data-c={x.c ?? undefined} cx={Math.floor(k / 7) * S + S / 2} cy={TOP + (k % 7) * S + S / 2} r={R[x.l]} />; })}
+</svg>

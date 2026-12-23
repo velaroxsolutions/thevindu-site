@@ -1,4 +1,4 @@
-# Rebuild the site daily so chess ratings, streaks, repos and App Store data stay fresh.
+# Rebuild the site daily so the Lately strip picks up new Notion log entries.
 # Setup: Vercel → Project → Settings → Git → Deploy Hooks → create one for `main`,
 # then add it here as a repository secret named VERCEL_DEPLOY_HOOK.
 name: Daily rebuild

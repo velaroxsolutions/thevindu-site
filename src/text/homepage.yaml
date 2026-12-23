@@ -1,0 +1,69 @@
+# Every word on the homepage. Change the text after the colon, keep the names before it.
+# Projects are in projects.yaml, other pages in pages.yaml. Lessons and research are written at /write.
+# If a sentence contains ": " or starts with a quote or #, wrap the whole sentence in "double quotes".
+
+hero:
+  line: Still building.
+  who: I’m Thev, a computer engineering student in Edmonton.
+  planet: Planet Thev
+  hint: Pick an island, or scroll.
+  play: Watch it grow
+  today: Now
+  done: Done
+
+now:
+  title: Now
+  # Small blocks. Each one is a building going up on the Now island. link is optional.
+  # since: 2026-09 is optional. It is when the flag goes up on the time slider. Without it, the flag only shows on Now.
+  # icon: browser, book, hammer, database, video, person, tower, or any other name in src/scripts/landmarks.ts
+  blocks:
+    - { title: Aperis for the web, icon: browser, line: Researching it, link: /projects/aperis }
+    - { title: Curriculum developer, icon: book, line: My co-op job, link: /cv, since: 2026-09 }
+    - { title: Building by hand, icon: hammer, line: Without AI, link: /lessons/shipping-with-ai }
+    - { title: One class, icon: database, line: "CMPUT 291, databases" }
+    - { title: Making content, icon: video, line: "Fewer posts, better ones", link: /lessons/more-posts }
+    - { title: Shoulder rehab, icon: person, line: In progress }
+  latest: "Latest:"
+
+lessons:
+  title: Lessons
+  all: All lessons
+
+projects:
+  title: Projects
+  worked: What worked
+  broke: What broke
+  all: All projects
+
+research:
+  title: Research
+  all: All research
+
+about:
+  title: About
+  line: I take apps from idea to launch, then share what worked and what didn’t.
+  creed: Build things worth more than their price.
+  github: GitHub contributions this year
+  french: days of French
+  chess: chess rating
+  photos: photo views
+  more: More about me
+
+end:
+  question: See something differently?
+  button: Tell me
+
+# Lines on the planet between things that belong together. Use the names written under the flags and trees.
+threads:
+  says: connects to
+  pairs:
+    - [Aperis, Posting more]
+    - [Aperis, Aperis for the web]
+    - [Posting more, Making content]
+    - [Viral videos, Making content]
+    - [Cadence, Making content]
+    - [Shipping with AI, Building by hand]
+    - [Understand first, Building by hand]
+    - [UAlberta, Curriculum developer]
+    - [UAlberta, One class]
+    - [Flow state, Two questions]

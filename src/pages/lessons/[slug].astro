@@ -1,0 +1,10 @@
+---
+import Post from '../../components/Post.astro';
+import { lessons } from '../../lib/content';
+export async function getStaticPaths() {
+  const all = await lessons();
+  return all.map((e, i) => ({ params: { slug: e.id }, props: { e, next: all.length > 1 ? all[(i + 1) % all.length] : undefined } }));
+}
+const { e, next } = Astro.props;
+---
+<Post e={e} next={next} dir="lessons" name="Lessons" color="#FF7A3D" />

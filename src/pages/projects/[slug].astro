@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Glyph from '../../components/Glyph.astro';
+import { PROJECTS } from '../../data/projects';
+export const getStaticPaths = () => PROJECTS.map((p, i) => ({ params: { slug: p.id }, props: { p, next: PROJECTS[(i + 1) % PROJECTS.length] } }));
+const { p, next } = Astro.props;
+---
+<Base title={p.title} description={p.line} image={`/og/${p.id}.png`}>
+  <article class="wrap">
+    <header class="lead"><p class="meta"><a href="/projects">Projects</a></p><h1>{p.title}</h1><p>{p.line}</p></header>
+    <div class="case">
+      <div class="pic"><Glyph id={p.id} /></div>
+      <div class="facts">
+        <dl><div><dt>When</dt><dd>{p.when}</dd></div><div><dt>How</dt><dd>{p.built}</dd></div>{p.stack.length > 0 && <div><dt>Made with</dt><dd>{p.stack.join(', ')}</dd></div>}</dl>
+        {p.links.map((l) => <a class="btn" href={l.href}>{l.label}</a>)}
+      </div>
+    </div>
+    <div class="both"><section><h2>What worked</h2><p>{p.worked}</p></section><section class="no"><h2>What didn’t</h2><p>{p.didnt}</p></section></div>
+    {p.body?.map((s) => <section class="part"><h2>{s.h}</h2>{s.p.map((x) => <p>{x}</p>)}</section>)}
+    <a class="nextpost" href={`/projects/${next.id}`}><span>Next</span><b>{next.title}</b></a>
+  </article>
+</Base>

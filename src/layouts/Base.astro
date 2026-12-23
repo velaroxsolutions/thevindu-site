@@ -1,70 +1,64 @@
 ---
-import '../styles/tokens.css';
-import '../styles/base.css';
-import '../styles/components.css';
-import '../styles/pages.css';
-import '../styles/live.css';
-import Rail from '../components/Rail.astro';
-import TopBar from '../components/TopBar.astro';
-import Palette from '../components/Palette.astro';
-import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
-import { SITE } from '../data/site';
+import '../styles/site.css';
+import { SITE, NAV } from '../data/site';
+import { T, PAGES } from '../lib/text';
 import { encodedEmail } from '../lib/email';
-
-interface Props {
-  title?: string;
-  description?: string;
-  lanes?: boolean;
-  contact?: boolean;
-  image?: string;
-  type?: 'website' | 'article';
-  bodyClass?: string;
-}
-const { title, description = SITE.description, lanes = true, contact = true, image = '/og.png', type = 'website', bodyClass } = Astro.props;
-const fullTitle = title ? `${title} — ${SITE.name}` : SITE.name;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(image, Astro.site);
+import PointCard from '../components/PointCard.astro';
+interface Props { title?: string; description?: string; image?: string; type?: string; field?: boolean }
+const { title, description = PAGES.description, image = '/og/home.png', type = 'website', field = false } = Astro.props;
+const full = title ? `${title} · thev` : `thev · ${T.hero.line}`;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <!doctype html>
-<html lang="en" data-theme="light" class="no-js">
+<html lang="en" class="no-js">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <script is:inline>
-    (function(){var d=document.documentElement;d.classList.remove('no-js');var t;try{t=localStorage.getItem('theme')}catch(e){}
-    if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;})();
-  </script>
-  <title>{fullTitle}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <script is:inline>{const h=document.documentElement;h.classList.remove('no-js');let t;try{t=localStorage.getItem('theme')}catch{}h.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');let m;try{m=localStorage.getItem('motion')}catch{}h.dataset.motion=m||'on'}</script>
+  <title>{full}</title>
   <meta name="description" content={description}>
-  <link rel="canonical" href={canonical}>
-  <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#090B10" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href={new URL(path, Astro.site)}>
+  <meta name="theme-color" content="#F5F5F8">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml">
+  <link rel="alternate" type="application/rss+xml" title="thev" href="/rss.xml">
   <link rel="sitemap" href="/sitemap-index.xml">
-  <meta property="og:title" content={fullTitle}>
+  <meta property="og:site_name" content="thev">
+  <meta property="og:title" content={title ?? T.hero.line}>
   <meta property="og:description" content={description}>
   <meta property="og:type" content={type}>
-  <meta property="og:url" content={canonical}>
-  <meta property="og:image" content={ogImage}>
+  <meta property="og:url" content={new URL(path, Astro.site)}>
+  <meta property="og:image" content={new URL(image, Astro.site)}>
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
   <slot name="head" />
 </head>
-<body data-filter="all" class={bodyClass}>
-  <a class="skip" href="#main">Skip to content</a>
-  <Rail />
-  <TopBar lanes={lanes} />
-  <main id="main" class="w">
-    <slot />
-    {contact && <Contact />}
-  </main>
-  <Footer />
-  <Palette />
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<body>
+  <a class="skiplink" href="#main">Skip to content</a>
+  {field && <canvas id="field" aria-hidden="true"></canvas>}
+  <header class="top">
+    <div class="wrap">
+      <a class="mark" href="/" aria-label="thev, home">thev</a>
+      <nav aria-label="Main">{NAV.map((n) => <a href={path === '/' ? n.href.slice(1) : n.href} aria-current={n.at && path.startsWith(n.at) ? 'page' : undefined}>{n.label}</a>)}</nav>
+      {field && <button id="look" type="button" aria-label="Search" title="Search" aria-expanded="false" aria-controls="find"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" /><path d="M10.8 10.8 15 15" /></svg></button>}
+      <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"><i></i></button>
+      <a class="point" href="/cv" data-point>Skip to the point</a>
+    </div>
+  </header>
+  <main id="main">{!field && <p class="wrap back noprint"><a href="/">Back to the planet</a></p>}<slot /></main>
+  <footer class="foot over">
+    <div class="wrap">
+      <span class="dotted" aria-hidden="true">thev</span>
+      <div>
+        <ul>
+          <li><a data-mail="Hello Thev" href={SITE.socials[0].href}>Email</a></li>
+          {SITE.socials.map((s) => <li><a href={s.href} rel="me">{s.label}</a></li>)}
+        </ul>
+        <button class="motion" type="button" aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p" d="M2.5 1.5h2.4v9H2.5zM7.1 1.5h2.4v9H7.1z" /><path class="q" d="M2.5 1v10L11 6z" /></svg><span>Motion</span></button>
+      </div>
+    </div>
+  </footer>
+  <aside aria-label="Quick links"><a class="hi" data-mail="Hi Thev" href={SITE.socials[0].href}>Say hi</a>
+  <div class="bar"><a href="/cv" data-point>Skip to the point</a><a data-mail="Hi Thev" href={SITE.socials[0].href}>Say hi</a></div></aside>
+  <dialog id="point" aria-label="The short version"><PointCard /><button class="x" type="button" data-close>Back to the site</button></dialog>
   <span id="e-data" hidden data-e={encodedEmail}></span>
   <script>import '../scripts/site';</script>
 </body>

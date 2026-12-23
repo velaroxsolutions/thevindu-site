@@ -1,0 +1,21 @@
+---
+import { existsSync } from 'node:fs';
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Cover from './Cover.astro';
+import { blurb, month, type Entry } from '../lib/content';
+import { SITE } from '../data/site';
+import { PAGES } from '../lib/text';
+interface Props { e: Entry; next?: Entry; dir: 'lessons' | 'research'; name: string; color: string }
+const { e, next, dir, name, color } = Astro.props;
+const { Content } = await render(e as any);
+---
+<Base title={e.data.title} description={blurb(e.body, 160)} image={existsSync(`public/og/${e.id}.png`) ? `/og/${e.id}.png` : undefined} type="article">
+  <article class="wrap post">
+    <Cover id={e.id} color={color} />
+    <header><p class="meta"><a href={`/${dir}`}>{name}</a> {month(e.data.date)} {e.data.tags.map((t) => <a href={`/${dir}#${t.replace(/\s+/g, '-')}`}>#{t}</a>)}</p><h1>{e.data.title}</h1></header>
+    <div class="prose"><Content /></div>
+    <footer class="speak"><p>{PAGES.speak.line}</p><a class="btn line" data-mail={`About: ${e.data.title}`} href={SITE.socials[0].href}>{PAGES.speak.button}</a></footer>
+    {next && <a class="nextpost" href={`/${dir}/${next.id}`}><span>Next</span><b>{next.data.title}</b></a>}
+  </article>
+</Base>

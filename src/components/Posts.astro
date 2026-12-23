@@ -1,0 +1,11 @@
+---
+import { blurb, tagsOf, month, type Entry } from '../lib/content';
+import Cover from './Cover.astro';
+interface Props { posts: Entry[]; dir: 'lessons' | 'research'; color: string }
+const { posts, dir, color } = Astro.props;
+const tags = tagsOf(posts);
+---
+<div class="topics" role="group" aria-label="Topics"><button type="button" aria-pressed="true">All</button>{tags.map((t) => <button type="button" aria-pressed="false" data-tag={t}>#{t}</button>)}</div>
+<ul class="posts">{posts.map((p) => (
+  <li data-tags={p.data.tags.join('|')}><a href={`/${dir}/${p.id}`}><Cover id={p.id} color={color} /><div><h2>{p.data.title}</h2><p>{blurb(p.body)}</p><span class="meta">{month(p.data.date)} {p.data.tags.map((t) => <em>#{t}</em>)}</span></div></a></li>
+))}</ul>

@@ -1,50 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE } from '../data/site';
+import PointCard from '../components/PointCard.astro';
 import { CV } from '../data/cv';
-import { displayEmail } from '../lib/email';
 ---
-<Base title="Résumé" description="Experience, projects, skills, and education." lanes={false} contact={false}>
-  <div class="cv">
-    <div class="cvhead" data-sec="top" data-secname="Top">
-      <nav class="crumb noprint" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Résumé</span></nav>
-      <h1>{SITE.name}</h1>
-      <div class="cvcontact">
-        <span>{SITE.location}, Canada</span>
-        <a href="#" data-e="text">{displayEmail}</a>
-        {SITE.socials.map((s) => <a href={s.href}>{s.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/in\/.*/, '/in/…')}</a>)}
-      </div>
-      <div class="quick noprint" style="margin-top:22px">
-        <a class="btn primary" href={SITE.resumePdf}>Download PDF ↓</a>
-        <button class="btn" onclick="window.print()">Print / Save as PDF</button>
-      </div>
-    </div>
-    <div class="cvsec" data-sec="summary" data-secname="Summary"><h2>Summary</h2><div class="prose" style="max-width:none"><p>{CV.summary}</p></div></div>
-    <div class="cvsec" data-sec="exp" data-secname="Experience">
-      <h2>Experience</h2>
-      {CV.experience.map((e) => (
-        <div class="cvitem">
-          <div class="cvitem-h"><h3>{e.title}</h3><time>{e.when}</time></div>
-          <p class="org">{e.org}</p>
-          <ul>{e.points.map((p) => <li>{p}</li>)}</ul>
-        </div>
-      ))}
-    </div>
-    <div class="cvsec" data-sec="proj" data-secname="Projects">
-      <h2>Projects</h2>
-      {CV.projects.map((p) => <div class="cvitem"><div class="cvitem-h"><h3>{p.title}</h3><time>{p.when}</time></div><ul><li>{p.text}</li></ul></div>)}
-    </div>
-    <div class="cvsec" data-sec="skills" data-secname="Skills"><h2>Skills</h2><dl class="cvskills">{CV.skills.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl></div>
-    <div class="cvsec" data-sec="edu" data-secname="Education">
-      <h2>Education</h2>
-      {CV.education.map((e) => <div class="cvitem"><div class="cvitem-h"><h3>{e.title}</h3><time>{e.when}</time></div><p class="org">{e.org}</p></div>)}
-    </div>
-    <div class="cvsec" data-sec="certs" data-secname="Certificates"><h2>Certificates</h2><dl class="cvskills cvwide">{CV.certificates.map(([k, v]) => <><dt>{v}</dt><dd>{k}</dd></>)}</dl></div>
-    <div class="cvsec"><h2>Awards</h2><dl class="cvskills cvwide">{CV.awards.map(([k, v]) => <><dt>{v}</dt><dd>{k}</dd></>)}</dl></div>
-    <div class="cvsec"><h2>Languages</h2><dl class="cvskills">{CV.languages.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl></div>
-    <div class="cvsec noprint">
-      <h2>Availability</h2>
-      <div class="prose" style="max-width:none"><p>Open to Summer 2027 roles in AI engineering and software. Reach me at <a href="#" data-e="text">{displayEmail}</a>.</p></div>
-    </div>
+<Base title="Résumé" description="Thevindu Nagasinghe. Computer engineering student open to Summer 2027 internships in forward deployed, solutions and AI engineering.">
+  <div class="wrap" style="padding-top:40px">
+    <h1 class="vh">Thevindu Nagasinghe, résumé</h1>
+    <article class="cv">
+      <PointCard page />
+      <section><p>{CV.summary}</p></section>
+      <section><h2>Experience</h2>{CV.experience.map((j) => <div class="job"><div class="job-h"><h3>{j.title}</h3><span class="mono">{j.when}</span></div><p>{j.org}</p><ul>{j.points.map((x) => <li>{x}</li>)}</ul></div>)}</section>
+      <section><h2>Projects</h2>{CV.projects.map((j) => <div class="job"><div class="job-h"><h3>{j.title}</h3><span class="mono">{j.when}</span></div><p>{j.text}</p></div>)}</section>
+      <section><h2>Skills</h2><dl class="pairs">{CV.skills.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl></section>
+      <section><h2>Education</h2>{CV.education.map((j) => <div class="job"><div class="job-h"><h3>{j.title}</h3><span class="mono">{j.when}</span></div><p>{j.org}</p></div>)}</section>
+      <section><h2>Awards and leadership</h2>{CV.awards.map(([k, v]) => <p><b>{k}</b>, {v}</p>)}</section>
+      <section><h2>Certificates</h2>{CV.certificates.map(([k, v]) => <p><b>{k}</b>, {v}</p>)}</section>
+      <section><h2>Languages</h2><dl class="pairs">{CV.languages.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl></section>
+    </article>
   </div>
 </Base>

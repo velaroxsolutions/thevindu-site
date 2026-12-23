@@ -1,113 +1,73 @@
-# thevindu-site
+# thev
 
-My personal site. [Astro](https://astro.build) with the content kept as data, one set of design tokens, and hand-written motion. There's no UI framework.
+My site: [thevindu.velarox.app](https://thevindu.velarox.app). Astro, one stylesheet, one WebGL point field, no UI framework.
 
-```bash
-npm install
-npm run dev      # http://localhost:4321
-npm run build    # static output in dist/
-npm run check    # type-check .astro + content schemas
-npm run sync     # build with live data AND save it to src/data/snapshots (commit those)
-npm run dev:offline    # no network — snapshots only
-npm run dev:fixtures   # fake live data from tests/fixtures, to work on the UI
-```
+## Change the words
 
-## Where things live
+You can do this on GitHub: open the file, press the pencil, change the text, commit. The site rebuilds by itself.
 
-| You want to…                          | Edit                                   |
-| ------------------------------------- | -------------------------------------- |
-| Change email, domain, socials, nav    | `src/data/site.ts`                     |
-| Usernames for GitHub, chess, Duolingo, Unsplash, Pexels, Notion, App Store | `src/data/profiles.ts` |
-| Update the "Now" block / chess rating | `src/data/now.ts`                      |
-| Add a log entry (ticker + /log)       | From your phone: a row in the Notion **Log** database (see *Updating the log*). Old/bulk entries: `src/data/log.yaml` |
-| Add a skill                           | `src/data/skills.yaml`                 |
-| Edit the timeline / side projects     | `src/data/timeline.yaml`, `experiments.yaml` |
-| Edit the résumé (incl. certificates, awards) | `src/data/cv.ts`                |
-| Add a completed course / certificate  | `src/data/courses.yaml`                |
-| "This term" courses (About + homepage) | `src/data/term.ts`                     |
-| Research shelf                        | `src/data/research.ts`                 |
-| Shipped / up-next project cards       | `src/data/ventures.yaml`               |
-| "Also experienced with" chips          | `src/data/also.ts`                     |
-| Photos (alt text, order)              | `src/assets/photos/` + `src/data/photos.ts` |
-| Photos + hobbies on /about            | `src/data/about.ts` (images → `public/photos/`) |
-| Aperis matcher dimensions & profiles  | `src/data/matcher.ts`                  |
-| Write a case study                    | `src/content/projects/*.mdx`           |
-| Add a book                            | `src/content/books/*.md` (or the Notion reading DB) |
+| Words | File |
+| --- | --- |
+| Homepage | `src/text/homepage.yaml` |
+| Projects | `src/text/projects.yaml` |
+| Other pages | `src/text/pages.yaml` |
+| Lessons and research | write them at `/write`, or edit the files in `src/content/` |
+| Résumé | `src/data/cv.ts` |
 
-Every count, list, the ⌘K palette, the homepage "latent field", the RSS feed and the sitemap
-are generated from those files, so nothing needs updating by hand.
+## Change something else
 
-Content is validated by the schemas in `src/content.config.ts`, so a typo in a field name fails the build instead of shipping.
+| What | File |
+| --- | --- |
+| Menu, links, email | `src/data/site.ts` |
+| Places and lines on the planet | `src/data/places.ts` |
+| Photos | `src/assets/photos`, listed in `src/data/photos.ts` |
+| Account names and ratings | `src/data/profiles.ts` |
 
-### Placeholders to swap
-- `SITE.email` and `SITE.url` in `src/data/site.ts`
-- `public/resume.pdf` (the /cv page also prints cleanly to PDF)
-- Certificate links → `url:` in `src/data/courses.yaml`
-- Anything marked `VERIFY` in the content (draft quotes, skill levels)
-- Screenshots: `shots:` in each project's frontmatter; photos in `src/data/about.ts`
-- Book covers: optional `cover:` per book (otherwise a cover is generated from the title)
-- `links:` on each project (currently `#`, shown as disabled)
+After adding a lesson or project, run `npm run og` to draw its link-preview card.
 
-## Updating the log (no code)
+## Write a lesson
 
-The log fills itself from three places:
+Open `/write` on the live site. Nothing links to it and search engines skip it. It has a title, hashtags, simple formatting and a live preview, and your draft stays in the browser until you publish. Publishing saves a file in this repo, and the site rebuilds in about a minute.
 
-1. **Notion, from your phone.** Make a database called *Log* with columns
-   `Name` (title, the entry), `Kind` (select: Shipped · Started · Learned · Broke · Stuck · Reading · Milestone),
-   and optionally `Date`, `Project` (select), `Link` (url), `Hide` (checkbox).
-   Share it with the site's Notion integration and set `NOTION_LOG_DB` to its id.
-   Add a row in the Notion app (pin the database to your home screen) and it appears on `/log`
-   within ~5 minutes; the homepage ticker and RSS pick it up at the next daily rebuild.
-2. **Automatic.** App Store releases, new public GitHub repos (unless you already logged that project),
-   and Duolingo streak milestones (30, 50, 100… days) log themselves, marked "auto".
-3. **`src/data/log.yaml`** for older entries or bulk edits.
+It needs two settings in Vercel (Project, Settings, Environment Variables), then one redeploy:
 
-Want the homepage updated right away? Open `/api/publish?key=<PUBLISH_KEY>` (bookmark it, or add it
-as a Notion button). Needs `PUBLISH_KEY` and `VERCEL_DEPLOY_HOOK` in Vercel.
+1. `WRITE_PASSWORD`: at least 16 characters, used nowhere else.
+2. `GITHUB_WRITE_TOKEN`: a fine-grained GitHub token for this repo only, with **Contents: read and write** and nothing else.
 
-## Live data
+This repo is public, so anything saved with "keep it hidden" is hidden from the site but still readable on GitHub.
 
-At build time the site pulls from your accounts (`src/lib/live/`):
+## Run
 
-| Source | Shows up in | Needs |
-| --- | --- | --- |
-| GitHub | homepage heatmap + last commit, /work "In the open", palette, field | nothing — the graph is read from GitHub's own profile graph. Add `GITHUB_TOKEN` (fine-grained, no permissions needed) for the exact GraphQL calendar plus “N commits in M repositories this month” |
-| App Store (iTunes lookup) | Aperis version/rating/screenshots, top bar chip, log entries | nothing |
-| Lichess + Chess.com | homepage chess cell with rating sparkline, About | nothing |
-| Duolingo | homepage streak cell, About | nothing (unofficial endpoint) |
-| Unsplash | /photos, About photo strip | `UNSPLASH_ACCESS_KEY` |
-| Pexels | /photos | photo IDs listed in `profiles.ts` (their API can't list a user's uploads) |
-| Notion | Book + course summaries rendered as pages on this site (`/library/notes/…`), courses matched to their pages by title | `NOTION_TOKEN` + share "Course summaries", the reading database and each book summary with the integration |
+`npm install`, then `npm run dev`. `npm run check` type-checks. `npm run dev:offline` skips Notion.
 
-Every source is optional and wrapped in a timeout. If one is down, the build uses the last
-snapshot in `src/data/snapshots/`, or hides that block. It never fails the deploy. See
-`.env.example`. `.github/workflows/rebuild.yml` triggers a daily Vercel rebuild so the
-numbers stay fresh (it needs a `VERCEL_DEPLOY_HOOK` secret).
+## How the points work
 
-LinkedIn has no public API. Link projects there from `src/data/experiments.yaml` instead.
+`src/scripts/field.ts` draws one canvas behind the page. Any element with `data-shape` is a slot, and the points fly between slots as you scroll. With reduced motion on they don't move, and without JavaScript the page still reads in full.
 
-## Live refresh (Vercel function)
+## Planet Thev
 
-Pages are static, but `src/pages/api/stats.ts` runs as a Vercel function. It returns fresh
-GitHub + chess stats, cached at the edge for an hour, and `src/scripts/livestats.ts` swaps them
-into the page after load. The GitHub token stays on the server. Redirects for old URLs live in
-`astro.config.mjs`.
+One planet stays on screen for the whole homepage, and scrolling flies it from island to island (`src/scripts/world.ts`). What stands on each island comes from real content (`src/data/places.ts`): every lesson is a tree, and everything else flies a flag with its own drawing (`src/scripts/landmarks.ts`). An island shows its first six at full size; the rest stand in front, small, and show their name when you point at them. Pick a Now block's drawing with `icon` in `src/text/homepage.yaml`.
 
-## Structure
+The chess puzzles on the About page are in `src/data/chess.json`, each checked to have exactly one mate.
 
-```
-src/
-  content/        markdown/MDX collections (projects, books)
-  data/           YAML + TS data (log, skills, timeline, now, cv, site config)
-  components/     Rail, TopBar (+ mobile menu), Palette, Field, Matcher, Arch, …
-  layouts/        Base.astro (head, SEO, theme, chrome)
-  pages/          routes — /work/[slug], /log, /library/…, /photos, /log, /cv, rss.xml
-  scripts/        client-side TS, one module per behaviour
-  styles/         tokens.css → base.css → components.css → pages.css
-```
+## Now
 
-## Deploying on Vercel
+GitHub and the French streak load on every build and hide themselves if they don't answer. The FIDE rating is in `src/data/profiles.ts`. The latest log line hides after 60 days, so the site never looks abandoned.
 
-Import the repo in Vercel and it detects Astro automatically; the build command is `npm run build` and the output is `dist`.
-`vercel.json` permanently redirects the old `*.html` URLs to the new clean ones. Add your domain in
-Vercel → Settings → Domains, then set `SITE.url` to match so canonical URLs, the sitemap and OG tags are right.
+## Light and dark
+
+Follows the device until someone uses the switch. All colours are variables at the top of `src/styles/site.css`.
+
+## Motion
+
+Motion is on for everyone. The pause button in the menu stops it, and the site remembers. On slow computers the planet draws at a slightly lower resolution to stay smooth.
+
+## Threads and the time slider
+
+Threads are the lines between things that belong together. The pairs are listed under `threads` in `src/text/homepage.yaml`, using the names written under the flags.
+
+The slider grows the planet from its oldest flag to today. A project or Now block joins it when it has a `since: 2026-04` line. Lessons and research use their own date. Anything without a date only shows on Now. The Growing up island in `src/data/places.ts` works the other way: it only shows in the past.
+
+## One name per thing
+
+The menu, the lands on the planet and the homepage sections share the same names: Now, Lessons, Projects, Research, About. Rename one, rename all: `NAV` in `src/data/site.ts` and `world()` in `src/data/places.ts`.

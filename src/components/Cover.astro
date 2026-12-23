@@ -1,20 +1,14 @@
 ---
-// Generated book cover: hue + pattern derived from the title, so every book
-// looks designed until you drop a real cover in (frontmatter `cover:`).
-import { hash } from '../lib/content';
-interface Props { title: string; author?: string; src?: string; small?: boolean; eager?: boolean }
-const { title, author, src, small, eager } = Astro.props;
-const h = hash(title);
-const hue = h % 360;
-const pats = [
-  'repeating-linear-gradient(45deg,transparent 0 7px,rgba(0,0,0,.06) 7px 8px)',
-  'radial-gradient(circle at 70% 30%,rgba(255,255,255,.5) 0 18%,transparent 19%)',
-  'repeating-linear-gradient(0deg,transparent 0 9px,rgba(0,0,0,.06) 9px 10px)',
-  'linear-gradient(160deg,transparent 55%,rgba(0,0,0,.1) 55%)',
-  'radial-gradient(circle at 0 100%,transparent 0 40%,rgba(0,0,0,.08) 40% 41%,transparent 41% 55%,rgba(0,0,0,.08) 55% 56%,transparent 56%)',
-];
-const pat = pats[(h >> 9) % pats.length];
+// A small drawing in points for each post, different for every title.
+interface Props { id: string; color: string }
+const { id, color } = Astro.props;
+let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+const kind = h % 4, a = ((h >> 4) % 100) / 100, b = ((h >> 9) % 100) / 100, d: [number, number, number, boolean][] = [];
+if (kind === 0) for (let x = 0; x < 30; x++) for (let y = 0; y < 5; y++) d.push([12 + x * 13.4, 34 + y * 20 + Math.sin(x * (0.2 + a * 0.2) + y * (0.5 + b)) * 17, 2.4 + y * 0.55, (x + y * 3) % 7 === 0]);
+if (kind === 1) for (let k = 1; k < 9; k++) for (let i = 0; i < k * 6; i++) { const t = (i / (k * 6)) * Math.PI * 2 + k * a; d.push([200 + Math.cos(t) * k * (13 + b * 5), 75 + Math.sin(t) * k * 8.4, 3.1, k % 3 === (h % 3)]); }
+if (kind === 2) for (let x = 0; x < 24; x++) { const n = 1 + Math.floor(Math.abs(Math.sin(x * (0.35 + a * 0.4) + b * 6)) * 7); for (let y = 0; y < 8; y++) d.push([22 + x * 15.5, 132 - y * 16, 3.6, y >= n]); }
+if (kind === 3) for (let i = 0; i < 170; i++) { const r = Math.sqrt(i / 170), t = i * 2.39996; d.push([200 + Math.cos(t) * r * 190, 75 + Math.sin(t) * r * 66, 2 + (1 - r) * 3, Math.cos(t + a * 6) < -0.35]); }
 ---
-<div class="wcover" style={`--h:${hue};--pat:${pat}`}>
-  {src ? <img src={src} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" /> : !small && (<><b>{title}</b>{author && <small>{author}</small>}</>)}
-</div>
+<svg class="cover" viewBox="0 0 400 150" aria-hidden="true" preserveAspectRatio="xMidYMid slice" style={`--c:${color}`}>
+  {d.map(([x, y, r, o]) => <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} class={o ? 'o' : undefined} />)}
+</svg>

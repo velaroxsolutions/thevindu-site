@@ -1,0 +1,46 @@
+---
+// A drawing in points for each project: filled = there, hollow = not yet.
+interface Props { id: string }
+const { id } = Astro.props;
+type D = { x: number; y: number; r: number; o?: boolean; v?: boolean; c?: string; t?: number };
+const d: D[] = [];
+const TAU = Math.PI * 2;
+if (id === 'aperis') {
+  // Two people, each opening up in layers toward the other.
+  for (const [cx, side] of [[118, 1], [242, -1]]) for (let k = 1; k <= 6; k++) {
+    const n = 7 * k, R = k * 13;
+    for (let i = 0; i < n; i++) { const a = (i / n) * TAU, x = cx + Math.cos(a) * R, y = 100 + Math.sin(a) * R; d.push({ x, y, r: 3.1, o: (x - cx) * side < -8, c: side > 0 ? 'a' : 'b', t: k * 90 }); }
+  }
+  d.push({ x: 180, y: 100, r: 5, v: true, c: 'meet' });
+} else if (id === 'cadence') {
+  for (let y = 0; y < 7; y++) for (let x = 0; x < 28; x++) { const h = Math.abs(Math.sin(x * 0.45)) * 7; d.push({ x: 18 + x * 12, y: 172 - y * 24, r: 3.6, o: y > h, c: y > h ? 'later' : 'sent', t: x * 42 + y * 14 }); }
+} else if (id === 'athenyx') {
+  for (let c = 0; c < 3; c++) for (let y = 0; y < 8; y++) for (let x = 0; x < 11; x++) if (c === 2 || x === 0 || y === 0) d.push({ x: 70 + c * 36 + x * 13, y: 26 + c * 22 + y * 13, r: 3.2, o: c < 2 || (y > 1 && y < 5 && x > 6), c: `k${c}` });
+} else if (id === 'reflct') {
+  for (let i = 0; i < 17; i++) d.push({ x: 28 + i * 19, y: 160, r: 5, o: i % 4 === 1, c: 'dayy', t: i * 45 });
+  for (const [a, b] of [[0, 6], [4, 12], [8, 16]]) { const x1 = 28 + a * 19, x2 = 28 + b * 19, R = (x2 - x1) / 2; for (let k = 1; k < 26; k++) { const t = Math.PI * (k / 26); d.push({ x: x1 + R - Math.cos(t) * R, y: 150 - Math.sin(t) * R * 1.35, r: 2.2, c: 'link', t: (x1 + R - Math.cos(t) * R) * 2.4 }); } }
+} else if (id === 'motif') {
+  // A timeline: three tracks of clips, and one saved edit that gets reused.
+  const clips = [[0, 7, 0], [8, 11, 1], [13, 22, 0], [2, 9, 0], [11, 14, 1], [16, 24, 0], [0, 4, 0], [6, 15, 0], [18, 21, 1]];
+  clips.forEach(([a, b, saved], k) => { const row = Math.floor(k / 3); for (let x = a; x <= b; x++) for (let y = 0; y < 3; y++) d.push({ x: 24 + x * 13, y: 30 + row * 54 + y * 13, r: 4, v: !!saved, o: !saved && (x + y) % 4 === 0, c: saved ? 'saved' : undefined, t: k * 130 }); });
+} else if (id === 'job') {
+  // A rubric: rows of criteria, each marked at a different level.
+  [3, 1, 2, 4, 2].forEach((lvl, y) => { for (let x = 0; x < 5; x++) for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU; d.push({ x: 60 + x * 60 + (k ? Math.cos(a) * 11 : 0), y: 24 + y * 38 + (k ? Math.sin(a) * 11 : 0), r: 4, o: x !== lvl, c: x === lvl ? 'pick' : undefined, t: y * 160 }); } });
+} else if (id === 'hand') {
+  // Lines of code, typed out one point at a time.
+  [[0, 12], [2, 19], [4, 14], [4, 22], [2, 9], [0, 5]].forEach(([a, b], y) => { for (let x = a; x <= b; x++) if (x !== a + 4) d.push({ x: 28 + x * 14, y: 28 + y * 29, r: 4.6, o: x > b - 2 && y === 3, v: y === 5 && x === b, c: 'type', t: y * 260 + x * 22 }); });
+} else {
+  const board = 'XOXOXOWXO'; // W = the winning move, played on hover
+  for (let i = 0; i < 26; i++) for (const k of [0, 1]) { d.push({ x: 119 + k * 61 + 30, y: 12 + i * 7, r: 1.8 }, { x: 92 + i * 7, y: 70 + k * 61, r: 1.8 }); }
+  [...board].forEach((m, i) => { const cx = 119 + (i % 3) * 61, cy = 40 + Math.floor(i / 3) * 61;
+    const c = m === 'W' ? 'move' : i === 2 || i === 4 ? 'line' : undefined;
+    if (m === 'X' || m === 'W') for (let k = -2; k <= 2; k++) { d.push({ x: cx + k * 8, y: cy + k * 8, r: 3.2, c, t: (6 - i) * 60 }); if (k) d.push({ x: cx + k * 8, y: cy - k * 8, r: 3.2, c, t: (6 - i) * 60 }); }
+    if (m === 'O') for (let k = 0; k < 12; k++) d.push({ x: cx + Math.cos(k / 12 * TAU) * 17, y: cy + Math.sin(k / 12 * TAU) * 17, r: 3.2, o: true }); });
+}
+const f = (n: number) => n.toFixed(1);
+const j = (i: number, k: number) => { const s = Math.sin(i * k) * 43758.5; return s - Math.floor(s); };
+// --x and --y: where each point lands when the project "breaks".
+---
+<svg class={`glyph g-${id}`} viewBox="0 0 360 200" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+  {d.map((p, i) => <circle class={[p.o && 'o', p.v && 'v', p.c].filter(Boolean).join(' ') || undefined} style={`${p.t ? `--t:${Math.round(p.t)}ms;` : ''}--x:${Math.round((j(i, 12.9) - 0.5) * 110)}px;--y:${Math.round(196 - p.y - j(i, 78.2) ** 2 * 60)}px`} cx={f(p.x)} cy={f(p.y)} r={f(p.o ? p.r - 0.6 : p.r)} />)}
+</svg>

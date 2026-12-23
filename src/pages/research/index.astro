@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import Posts from '../../components/Posts.astro';
+import { PAGES } from '../../lib/text';
+import { PROFILES } from '../../data/profiles';
+import { research } from '../../lib/content';
+const posts = await research();
+---
+<Base title="Research" description={PAGES.research.line}>
+  <div class="wrap">
+    <header class="lead"><h1>Research</h1><p>{PAGES.research.line}</p></header>
+    <Posts posts={posts} dir="research" color="#0FA588" />
+    <p class="under-posts">{PAGES.research.readingLine} <a href={PROFILES.notion.reading.url}>{PAGES.research.reading}</a></p>
+  </div>
+</Base>

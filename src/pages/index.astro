@@ -1,180 +1,94 @@
 ---
 import Base from '../layouts/Base.astro';
-import Field from '../components/Field.astro';
-import Marquee from '../components/Marquee.astro';
-import Chapter from '../components/Chapter.astro';
-import Words from '../components/Words.astro';
-import SkillsExplorer from '../components/SkillsExplorer.astro';
+import Glyph from '../components/Glyph.astro';
+import Cover from '../components/Cover.astro';
+import { Image } from 'astro:assets';
 import { SITE } from '../data/site';
-import { NOW } from '../data/now';
-import Heatmap from '../components/Heatmap.astro';
-import ChessCell from '../components/ChessCell.astro';
-import DuoCell from '../components/DuoCell.astro';
-import { projects, logEntries, libraryCounts, allBooks, fmtDate } from '../lib/content';
-import { TERM } from '../data/term';
-import { RESEARCH } from '../data/research';
-import { getCollection } from 'astro:content';
-import { github, chess, duolingo, appstore } from '../lib/live';
+import { PROJECTS } from '../data/projects';
 import { PROFILES } from '../data/profiles';
-
-const [proj, log, counts, bs, gh, ch, duo, app] = await Promise.all([projects(), logEntries(), libraryCounts(), allBooks(), github(), chess(), duolingo(), appstore()]);
-const shipped = log.find((l) => l.data.kind === 'Shipped');
-const current = proj.find((p) => p.data.stage === 'building') ?? proj[0];
-const featured = proj.filter((p) => p.data.featured);
-const ventures = await getCollection('ventures');
-const reading = bs.find((b) => b.verdict === 'Reading');
-const lastPush = gh?.activity[0];
-const split = (s: string, off = 0) => [...s].map((c, i) => ({ c, k: i + off }));
-const first = split('Thevindu'), last = split('Nagasinghe', 8);
-const rgb = { build: '217,26,114', study: '43,76,232', neutral: '92,102,117' } as const;
+import { PHOTOS } from '../data/photos';
+import { world } from '../data/places';
+import { T } from '../lib/text';
+import { streak } from '../lib/live/duolingo';
+import { contributions } from '../lib/live/github';
+import { lessons, research, lately } from '../lib/content';
+const [learned, looked, updates, days, git] = await Promise.all([lessons(), research(), lately(1), streak(), contributions()]);
+// The French flag goes up on the day the streak began.
+const french = days ? new Date(Date.now() - Number(days) * 864e5).toISOString().slice(0, 7) : undefined;
+const lands = world(T.now.blocks, learned, looked, french);
+const main = PROJECTS.filter((p) => !p.earlier).slice(0, 4);
+// An old update makes the whole site look abandoned, so the line hides itself after 60 days.
+const latest = updates[0] && Date.now() - +updates[0].date < 60 * 864e5 ? updates[0] : null;
 ---
-<Base>
-  <div class="hero" data-sec="top" data-secname="Top">
-    <div class="hero-l">
-      <div class="eyebrow">
-        <span class="lbl scr">Edmonton</span>
-        <span class="lbl scr">Computer Engineering ’28</span>
-        <span class="lbl scr">University of Alberta</span>
-      </div>
-      <h1 class="name" id="name" aria-label={SITE.name}>
-        <span class="ln" aria-hidden="true">{first.map(({ c, k }) => <span class="ch" style={`--k:${k}`}>{c}</span>)}</span>
-        <span class="ln" aria-hidden="true">{last.map(({ c, k }) => <span class="ch" style={`--k:${k}`}>{c}</span>)}</span>
-      </h1>
-      <p class="status"><span class="live"><i class="dot"></i>Now</span><span>Building <a href={`/work/${current.id}`}>{current.data.title}</a>.</span></p>
-      <p class="intro">
-        I build things with software and AI under <a href="/work">Velarox</a>, mostly to solve problems I or the people around me actually have.
-        Whatever I figure out along the way ends up in the <a href="/library">library</a>, free.
-      </p>
-      <div class="quick">
-        {SITE.socials.map((s) => <a class="btn mag" href={s.href} target="_blank" rel="noopener">{s.label} ↗</a>)}
-        <a class="btn mag" href="/cv">Résumé</a>
-        <a class="btn primary mag" href="#contact">Say hello</a>
-      </div>
-    </div>
-    <Field />
-  </div>
+<Base field>
+  <div class="stage"><div class="ball" aria-hidden="true"></div><div id="planet" data-shape="planet" role="navigation" aria-label={T.hero.planet}></div></div>
+  <form class="find" id="find" role="search">
+    <label class="vh" for="q">Search {T.hero.planet}</label>
+    <input id="q" type="search" placeholder="Search" autocomplete="off">
+    <div class="drop"><div id="chips"><button type="button">#apps</button><button type="button">#AI</button><button type="button">#lessons</button><button type="button">#free</button></div><div id="found" aria-live="polite"></div></div>
+  </form>
+  <script type="application/json" id="planet-data" set:html={JSON.stringify({ lands, threads: T.threads }).replace(/</g, '\\u003c')} />
 
-  <Marquee />
-
-  {/* VERIFY: draft pull-quote for Thev to approve */}
-  <Words sec="belief" name="Belief"
-    text="If I learned it the hard way, <em>you shouldn’t have to</em>."
-    side="Most of what I know came from trial and error. Writing it down and giving it away is the least I can do with the errors." />
-
-  <section id="now" data-sec="now" data-secname="Now">
-    <Chapter num="01" title="State of things" sub="Updated when it changes, not on a schedule." more={{ href: '/log', label: 'Full log' }} />
-    <div class="bento">
-      <div class="cell c-now" data-anim>
-        <span class="lbl"><span>This week</span><span>updated <span data-ago={NOW.updated}>{fmtDate(new Date(NOW.updated))}</span></span></span>
-        <p class="now-head">{NOW.headline}</p>
-        <div class="nowlist">
-          {NOW.items.map((n) => (
-            <a href={n.href} data-lane-item={n.lane}>
-              <span class="now-k">{n.label}</span>
-              <span class="now-t">{n.text}</span>
-              <span class="now-chip"><i></i>{n.chip}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-      <div class="cell c-clock" data-anim style="--i:1">
-        <span class="lbl"><span>Edmonton</span><span id="clkzone">MT</span></span>
-        <span class="cell-big" id="clk">--:--</span>
-        <small id="clkday">—</small>
-        <div class="sky" aria-hidden="true">
-          <svg viewBox="0 0 200 50" preserveAspectRatio="none"><line class="hz" x1="0" y1="46" x2="200" y2="46"/><path class="arc" d="M10 46 Q100 -30 190 46"/><circle class="sun" id="sun" r="4" cx="100" cy="8"/></svg>
-        </div>
-      </div>
-      {shipped && (
-        <a class="cell c-ship" href={`/log#${shipped.id}`} data-anim style="--i:2" data-lane-item="build">
-          <span class="lbl"><span>Last shipped</span><span data-ago={shipped.data.date.toISOString()}>{fmtDate(shipped.data.date, { month: 'short', day: 'numeric' })}</span></span>
-          <p class="cell-lead">{shipped.data.text}</p>
-          <small>{shipped.data.project ?? 'Velarox'} · see the log →</small>
-        </a>
-      )}
-      {gh && (
-        <a class="cell c-gh" href={PROFILES.github.url} target="_blank" rel="noopener" data-anim style="--i:3" data-lane-item="build">
-          <span class="lbl"><span>GitHub · @{PROFILES.github.user}</span><span data-live="gh-total">{gh.contrib ? `${gh.contrib.total.toLocaleString('en-CA')} this year` : gh.profile ? `${gh.profile.repos} repos` : ''}</span></span>
-          {gh.contrib && <Heatmap contrib={gh.contrib} />}
-          {gh.contrib?.activity && gh.contrib.activity.commits > 0 && (
-            <small class="gh-month">Created {gh.contrib.activity.commits} commits in {gh.contrib.activity.repos.length} {gh.contrib.activity.repos.length === 1 ? 'repository' : 'repositories'} in {gh.contrib.activity.month}</small>
-          )}
-          {lastPush && <small class="gh-last" data-live="gh-last"><span class="gh-repo">{lastPush.repo.replace(`${PROFILES.github.user}/`, '')}</span> {lastPush.text} · <span data-ago={lastPush.at}>{fmtDate(new Date(lastPush.at), { month: 'short', day: 'numeric' })}</span></small>}
-        </a>
-      )}
-      <DuoCell duo={duo} i={4} wide={!gh} />
-      <div class="bento-tail">
-        <ChessCell ch={ch} i={5} />
-      {reading && (
-        <a class="cell c-read" href={reading.href ?? `/library/books#${reading.id}`} data-anim style="--i:6" data-lane-item="study">
-          <span class="lbl"><span>Reading</span><span>{counts.reading} open</span></span>
-          <p class="cell-lead">{reading.title}</p>
-          <small>{reading.author}</small>
-        </a>
-      )}
-      <a class="cell c-term" href="/about#term" data-anim style="--i:6" data-lane-item="study">
-        <span class="lbl"><span>This term</span><span>{TERM.label}</span></span>
-        <p class="cell-lead">{TERM.mode}</p>
-        <small>{TERM.courses.length ? `Plus ${TERM.courses.map((c) => [c.code, c.name].filter(Boolean).join(', ')).join(' · ')}` : TERM.note}</small>
-      </a>
-      {app && (
-        <a class="cell c-app" href={app.url} target="_blank" rel="noopener" data-anim style="--i:8" data-lane-item="build">
-          <span class="lbl"><span>App Store</span><span>v{app.version}</span></span>
-          <p class="cell-lead">{app.name}{app.rating ? <span class="stars"> ★ {app.rating.toFixed(1)}</span> : null}</p>
-          <small>{app.genre} · {app.price} · updated <span data-ago={app.updated}>{fmtDate(new Date(app.updated))}</span></small>
-        </a>
-      )}
+  <section class="land front" id="start" data-stop="start" data-beat>
+    <div class="wrap">
+      <div class="say"><h1>{T.hero.line}</h1><p>{T.hero.who}</p></div>
+      <div class="planet-name">
+        <p><b>{T.hero.planet}</b> <span>{T.hero.hint}</span></p>
+        <div class="tools"><button type="button" id="grow"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10L11 6z" /></svg>{T.hero.play}</button><button class="motion" type="button" aria-label="Motion" title="Motion" aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="p" d="M2.5 1.5h2.4v9H2.5zM7.1 1.5h2.4v9H7.1z" /><path class="q" d="M2.5 1v10L11 6z" /></svg></button></div>
+        <div class="time" data-now={T.hero.today}><input id="when" type="range" min="0" max="1" value="1" aria-label={T.hero.play}><output for="when">{T.hero.today}</output><button type="button" id="shut">{T.hero.done}</button></div>
       </div>
     </div>
   </section>
 
-  <section data-sec="work" data-secname="Work">
-    <Chapter num="02" title="Building" sub="Things I’ve built under Velarox, mostly on my own." more={{ href: '/work', label: 'All work' }} />
-    <div class="rows">
-      {featured.map((p, i) => (
-        <a class={`prow acc-${p.data.accent}`} href={`/work/${p.id}`} data-lane-item="build" data-anim style={`--i:${i}`}
-           data-peek={p.data.title} data-peek-sub={p.data.status} data-peek-rgb={rgb[p.data.accent]}>
-          <span class="pnum">{String(i + 1).padStart(2, '0')}</span>
-          <div><p class="pname">{p.data.title}</p><p class="ptag">{p.data.tagline}</p></div>
-          <div class="pbody">
-            <p>{p.data.summary}</p>
-            <div class="chips">{p.data.stack.map((s) => <span class="chip">{s}</span>)}</div>
-          </div>
-          <span class={`pstat ${p.data.hot ? 'hot' : ''}`}>{p.data.status}</span>
-        </a>
-      ))}
-      {ventures.map((v, i) => (
-        <a class="prow acc-neutral" href={v.data.href ?? '/work#next'} target={v.data.href ? '_blank' : undefined} rel="noopener" data-lane-item="build" data-anim style={`--i:${featured.length + i}`}>
-          <span class="pnum">{String(featured.length + i + 1).padStart(2, '0')}</span>
-          <div><p class="pname">{v.data.title}</p><p class="ptag">{v.data.stage === 'next' ? 'Up next' : 'Shipped'}</p></div>
-          <div class="pbody"><p>{v.data.text}</p>{v.data.stack.length > 0 && <div class="chips">{v.data.stack.map((s) => <span class="chip">{s}</span>)}</div>}</div>
-          <span class="pstat">{v.data.stage === 'next' ? 'In creation' : v.data.status}</span>
-        </a>
-      ))}
-    </div>
+  <section class="land right" id="now" data-stop="now">
+    <div class="wrap"><div class="side">
+      <h2>{T.now.title}</h2>
+      <ul class="blocks">{T.now.blocks.map((b) => <li>{b.link ? <a href={b.link}><b>{b.title}</b><span>{b.line}</span></a> : <div><b>{b.title}</b><span>{b.line}</span></div>}</li>)}</ul>
+      {latest && <p class="latest">{T.now.latest} {latest.link ? <a href={latest.link}>{latest.text}</a> : latest.text}</p>}
+    </div></div>
   </section>
 
-  <section id="skills" data-sec="skills" data-secname="Skills">
-    <Chapter num="03" title="What I work in" sub="Search it. Click any row to see where it was used." />
-    <SkillsExplorer />
+  <section class="land left" id="lessons" data-stop="lessons">
+    <div class="wrap"><div class="side">
+      <h2>{T.lessons.title}</h2>
+      <ul class="minis">{learned.slice(0, 3).map((p) => <li><a href={`/lessons/${p.id}`}><Cover id={p.id} color="#FF7A3D" /><div><b>{p.data.title}</b><span>{p.data.tags.map((t) => `#${t}`).join(' ')}</span></div></a></li>)}</ul>
+      <a class="go" href="/lessons">{T.lessons.all}</a>
+    </div></div>
   </section>
 
-  <section data-sec="library" data-secname="Library">
-    <Chapter num="04" title="Library" sub="What I learn, given away. No email gate." more={{ href: '/library', label: 'Open the library' }} />
-    <div class="grid3 grid4">
-      <a class="card ret" href="/library/books" data-lane-item="study" data-anim>
-        <span class="arrow">↗</span><span class="kcount">{counts.books ? <><span class="count" data-to={counts.books}>0</span> books</> : 'Coming soon'}</span>
-        <h3>Books</h3><p>What I read and the one line I kept from each.</p></a>
-      <a class="card ret" href="/library/courses" data-lane-item="study" data-anim style="--i:1">
-        <span class="arrow">↗</span><span class="kcount"><span class="count" data-to={counts.courses}>0</span> completed</span>
-        <h3>Courses</h3><p>Courses and certificates I’ve finished.</p></a>
-      <a class="card ret" href="/library/research" data-lane-item="study" data-anim style="--i:2">
-        <span class="arrow">↗</span><span class="kcount">{RESEARCH.reduce((a, r) => a + r.docs.length, 0)} notes</span>
-        <h3>Research</h3><p>What makes short-form video go viral: hooks, story, thumbnails.</p></a>
-      <a class="card ret" href="/photos" data-lane-item="build" data-anim style="--i:3">
-        <span class="arrow">↗</span><span class="kcount">{counts.photos ? <><span class="count" data-to={counts.photos}>0</span> photos</> : `${PROFILES.pexels.views} views`}</span>
-        <h3>Free photos</h3><p>Mostly nature. Free for anyone to use.</p></a>
-    </div>
+  <section class="land right" id="projects" data-stop="projects">
+    <div class="wrap"><div class="side">
+      <div class="side-head"><h2>{T.projects.title}</h2><div class="flip" role="group" aria-label="Show"><button type="button" aria-pressed="true" data-show="worked">{T.projects.worked}</button><button type="button" aria-pressed="false" data-show="broke">{T.projects.broke}</button></div></div>
+      <ul class="works">{main.map((p) => <li><a class="card" href={`/projects/${p.id}`}><Glyph id={p.id} /><div><b>{p.title}</b><span class="wd"><span class="did">{p.worked}</span><span class="no">{p.didnt}</span></span></div></a></li>)}</ul>
+      <a class="go" href="/projects">{T.projects.all}</a>
+    </div></div>
+  </section>
+
+  <section class="land left" id="research" data-stop="research">
+    <div class="wrap"><div class="side">
+      <h2>{T.research.title}</h2>
+      <ul class="minis">{looked.slice(0, 3).map((p) => <li><a href={`/research/${p.id}`}><Cover id={p.id} color="#0FA588" /><div><b>{p.data.title}</b><span>{p.data.tags.map((t) => `#${t}`).join(' ')}</span></div></a></li>)}</ul>
+      <a class="go" href="/research">{T.research.all}</a>
+    </div></div>
+  </section>
+
+  <section class="land right" id="about" data-stop="about">
+    <div class="wrap"><div class="side">
+      <h2>{T.about.title}</h2>
+      <p class="line">{T.about.line}</p>
+      <a class="strip" href="/about#photos" aria-label="My photos">{PHOTOS.slice(0, 4).map((p) => <Image src={p.src} alt="" width={260} height={260} quality={70} loading="lazy" />)}</a>
+      <ul class="counts">
+        {git && <li><b>{git.total.toLocaleString('en-CA')}</b><span>{T.about.github}</span></li>}
+        {days && <li><b>{days}</b><span>{T.about.french}</span></li>}
+        <li><b>{PROFILES.fide.standard}</b><span>{T.about.chess}</span></li>
+        <li><b>{PROFILES.pexels.views}</b><span>{T.about.photos}</span></li>
+      </ul>
+      <a class="go" href="/about">{T.about.more}</a>
+    </div></div>
+  </section>
+
+  <section class="wrap end" id="end" data-stop="end" data-beat>
+    <div class="ring" data-shape="ring"><h2>{T.end.question}</h2><a class="btn" data-mail="I see something differently" href={SITE.socials[0].href}>{T.end.button}</a></div>
+    <p class="creed">{T.about.creed}</p>
   </section>
 </Base>
-<script>import '../scripts/home';</script>

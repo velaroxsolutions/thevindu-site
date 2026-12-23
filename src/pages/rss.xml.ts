@@ -1,12 +1,9 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { SITE } from '../data/site';
-import { logEntries } from '../lib/content';
-
-export async function GET(context: APIContext) {
-  const l = await logEntries();
-  const items = [
-    ...l.map((x) => ({ title: `${x.data.kind}: ${x.data.text}`, description: x.data.text, pubDate: x.data.date, link: `/log#${x.id}` })),
-  ].sort((a, b) => +b.pubDate - +a.pubDate);
-  return rss({ title: SITE.name, description: SITE.description, site: context.site!, items });
-}
+import { PAGES } from '../lib/text';
+import { lessons, research, blurb } from '../lib/content';
+export const GET = async (c: APIContext) => rss({
+  title: 'thev', description: PAGES.description, site: c.site!,
+  items: [...(await lessons()).map((e) => ({ e, dir: 'lessons' })), ...(await research()).map((e) => ({ e, dir: 'research' }))].sort((a, b) => +b.e.data.date - +a.e.data.date)
+    .map(({ e, dir }) => ({ title: e.data.title, description: blurb(e.body, 220), pubDate: e.data.date, link: `/${dir}/${e.id}` })),
+});

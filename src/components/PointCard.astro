@@ -1,0 +1,28 @@
+---
+import { PAGES } from '../lib/text';
+import { SITE } from '../data/site';
+import { PROJECTS } from '../data/projects';
+interface Props { page?: boolean }
+const { page } = Astro.props;
+const link = (l: string) => SITE.socials.find((s) => s.label === l)!.href;
+---
+<div class="pc">
+  <div>
+    <h2 class="pc-name">{SITE.full}</h2>
+    <p>Computer engineering student (Software Option, Co-op), University of Alberta. {SITE.location}.</p>
+    <p class="pc-open">{PAGES.open}</p>
+  </div>
+  <dl>
+    <dt>Building</dt><dd>Aperis, a dating app where you get to know someone before you see them</dd>
+    <dt>Shipped</dt><dd>{PROJECTS.filter((p) => p.id !== 'aperis' && !p.earlier).map((p, i) => <>{i > 0 && ', '}<a href={`/projects/${p.id}`}>{p.title}</a></>)}</dd>
+    <dt>Working as</dt><dd>Junior Curriculum Developer, University of Alberta</dd>
+    <dt>Tools</dt><dd>Python, TypeScript, React, FastAPI, Firebase, Claude API</dd>
+  </dl>
+  <div class="acts">
+    {!page && <a class="btn" href="/cv">Full résumé</a>}
+    <a class={page ? 'btn' : 'btn line'} data-mail="Hello Thev" href={link('LinkedIn')}>Email me</a>
+    <a class="btn line" data-print={link('LinkedIn').replace('https://www.', '')} href={link('LinkedIn')}>LinkedIn</a>
+    <a class="btn line" data-print={link('GitHub').replace('https://', '')} href={link('GitHub')}>GitHub</a>
+    {page && <button class="btn line noprint" type="button" onclick="print()">Print or save as PDF</button>}
+  </div>
+</div>
