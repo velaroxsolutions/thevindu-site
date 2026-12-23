@@ -1,13 +1,100 @@
 ---
-// The front page. For now, only the headline. Ticket 2 moves these words into a text file.
+// The front page. The planet stays put while the page scrolls past it, one stop at a time:
+// the headline, then every island with its side screen, then the end.
+import MotionButton from '../components/MotionButton.astro';
 import Page from '../components/Page.astro';
+import AboutSide from '../components/sides/AboutSide.astro';
+import BlocksSide from '../components/sides/BlocksSide.astro';
+import PostsSide from '../components/sides/PostsSide.astro';
+import ProjectsSide from '../components/sides/ProjectsSide.astro';
+import Planet from '../planet/Planet.astro';
+import Search from '../planet/Search.astro';
+import SearchButton from '../planet/SearchButton.astro';
+import { posts } from '../check/posts.ts';
+import { home, islands, site } from '../check/words.ts';
+import { world } from '../world/index.ts';
+
+const words = home();
+const lessons = await posts('lessons');
+const research = await posts('research');
 ---
-<Page title="thev" description="Planet Thev. Still building.">
-  <div class="wrap front">
-    <h1>Still building.</h1>
-  </div>
+<Page>
+  <SearchButton slot="menu" words={words.search.button} />
+  <Planet name={words.planet} world={await world()} />
+  <Search words={words.search} />
+
+  <section class="stop front" data-stop="front">
+    <div class="wrap">
+      <div class="say">
+        <h1>{words.headline}</h1>
+        <p>{words.who}</p>
+      </div>
+      <div class="under">
+        <p><b>{words.planet}</b> {words.hint}</p>
+        <div class="tools"><MotionButton /></div>
+      </div>
+    </div>
+  </section>
+
+  {islands().filter((i) => !i.past).map((island, i) => (
+    <section class:list={['stop', i % 2 ? 'left' : 'right']} id={island.id} data-stop={island.id}>
+      <div class="wrap">
+        {island.from === 'lessons' && <PostsSide island={island} kind="lessons" posts={lessons} />}
+        {island.from === 'research' && <PostsSide island={island} kind="research" posts={research} />}
+        {island.from === 'projects' && <ProjectsSide island={island} />}
+        {island.from === 'items' && (island.id === 'about' ? <AboutSide island={island} /> : <BlocksSide island={island} />)}
+      </div>
+    </section>
+  ))}
+
+  <section class="end wrap" data-stop="end">
+    <div class="ring">
+      <h2>{words.end.question}</h2>
+      <a class="button" data-mail="I see something differently" href={site().links[0].page}>{words.end.button}</a>
+    </div>
+    <p class="creed">{words.end.creed}</p>
+  </section>
 </Page>
 
 <style>
-  .front { min-height: 100svh; display: grid; place-content: center; text-align: center; }
+  /* The words let the mouse through, so the planet can be dragged behind them. */
+  .stop, .end { position: relative; z-index: 3; pointer-events: none; overflow-anchor: none; }
+  .front :global(:is(a, button)), .end a { pointer-events: auto; }
+
+  .stop { min-height: 100svh; scroll-margin-top: -90px; }
+  .stop > .wrap { min-height: 100svh; display: grid; align-items: center; padding-block: 90px; }
+  .right > .wrap { justify-items: end; }
+
+  .front { margin-top: -68px; }
+  .front > .wrap { position: relative; }
+  .say { position: absolute; left: var(--pad); bottom: 44px; display: grid; gap: 14px; }
+  h1 { max-width: 6em; font-size: clamp(2.7rem, 5.6vw, 5.4rem); font-weight: 900; line-height: 0.98; }
+  .say p { max-width: 17em; font-size: 1.1rem; }
+
+  .under { position: absolute; left: 10%; right: 0; bottom: 14px; display: grid; justify-items: center; gap: 2px; font-size: 0.95rem; color: var(--muted); }
+  .under b { margin-right: 6px; font: 600 1rem/1.4 var(--display); }
+  .tools { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+
+  .end { padding-block: 14vh 10vh; text-align: center; }
+  .ring { width: min(100%, 680px); aspect-ratio: 1.5; margin-inline: auto; padding: 10%; display: grid; place-content: center; justify-items: center; gap: 22px; }
+  .ring h2 { font-size: clamp(1.4rem, 3vw, 2.3rem); }
+  .creed { margin-top: 20px; font: 300 1.2rem/1.4 var(--display); color: var(--ink); }
+
+  @media (min-width: 901px) and (max-width: 1300px) {
+    .stop:not(.front) > .wrap { padding-bottom: 130px; }
+  }
+  @media (max-width: 900px) {
+    /* The island on top, its side screen under it. */
+    .stop:not(.front) > .wrap { align-items: end; justify-items: stretch; padding-block: 52svh 76px; }
+    .front { margin-top: -98px; }
+    .say { right: var(--pad); bottom: 126px; gap: 10px; }
+    h1 { max-width: none; font-size: clamp(1.9rem, 10vw, 4rem); white-space: nowrap; }
+    .say p { max-width: none; font-size: 1rem; }
+    .under { left: var(--pad); right: var(--pad); bottom: 66px; justify-items: stretch; }
+    .under p { display: none; }
+    .tools { justify-content: end; }
+  }
+  @media (max-width: 720px) {
+    .ring { aspect-ratio: 1; padding: 14%; }
+  }
 </style>

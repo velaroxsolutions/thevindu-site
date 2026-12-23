@@ -1,0 +1,81 @@
+# The islands on the planet, in the order you fly to them.
+# To add one, copy an island and change it. The planet finds a free spot for it by itself.
+#
+#   id       its address: /#now. Small letters and dashes.
+#   name     what people read
+#   colour   any colour, as # and six letters or numbers
+#   sign     the drawing that stands for the whole island on the front page
+#   crane    true puts a turning crane on it (you can leave this out)
+#   from     where its landmarks come from: lessons, projects or research. Leave it out to list them under items.
+#   line     one sentence on its side screen (you can leave this out)
+#   more     the link under its side screen (you can leave this out)
+#   past     true for an island that only exists on the timeline. until is when it disappears.
+#
+# Each landmark under items has a title, a drawing and a line. These are optional:
+#   page     where clicking it goes
+#   since    when it went up, as 2026 or 2026-09. Without it, the landmark only shows at Now.
+#   tags     words it can be found by in search
+#   quiet    true keeps it out of the timeline's caption
+#
+# The names of the drawings are in src/words/drawings.yaml.
+
+- id: now
+  name: Now
+  colour: "#6A4DFF"
+  sign: hammer
+  crane: true
+  items:
+    - { title: Aperis for the web, drawing: browser, line: Researching it, page: /projects/aperis, tags: [now] }
+    - { title: Curriculum developer, drawing: book, line: My co-op job, page: /cv, since: 2026-09, tags: [now] }
+    - { title: Building by hand, drawing: hammer, line: Without AI, page: /lessons/shipping-with-ai, tags: [now] }
+    - { title: One class, drawing: database, line: "CMPUT 291, databases", tags: [now] }
+    - { title: Making content, drawing: video, line: "Fewer posts, better ones", page: /lessons/more-posts, tags: [now] }
+    - { title: Shoulder rehab, drawing: person, line: In progress, tags: [now] }
+
+- id: lessons
+  name: Lessons
+  colour: "#FF7A3D"
+  sign: oak
+  from: lessons
+  more: { words: All lessons, page: /lessons }
+
+- id: projects
+  name: Projects
+  colour: "#2F7BFF"
+  sign: browser
+  from: projects
+  more: { words: All projects, page: /projects }
+
+- id: research
+  name: Research
+  colour: "#0FA588"
+  sign: observatory
+  from: research
+  more: { words: All research, page: /research }
+
+- id: about
+  name: About
+  colour: "#F0468A"
+  sign: person
+  line: I take apps from idea to launch, then share what worked and what didn’t.
+  more: { words: More about me, page: /about }
+  items:
+    - { title: Photos, drawing: mountains, line: "My nature photos, free to use.", page: /about#photos, tags: [free, photography] }
+    - { title: Chess, drawing: rook, line: "FIDE rated, 1456.", page: /about#numbers, since: 2023-09, quiet: true, tags: [chess, game] }
+    - { title: French, drawing: eiffel, line: Learning it on Duolingo., page: /about#numbers, tags: [french, language] }
+    - { title: Gym and basketball, drawing: sport, line: Lifting and basketball., page: /about, tags: [sport, gym] }
+    - { title: UAlberta, drawing: campus, line: Where I study computer engineering., page: /about, since: 2023-09, tags: [school, engineering] }
+
+- id: growing-up
+  name: Growing up
+  colour: "#C27A00"
+  sign: cap
+  past: true
+  until: 2023-10
+  items:
+    - { title: Lyceum, drawing: campus, line: "Lyceum International School, Sri Lanka.", since: 2018, quiet: true }
+    - { title: Chess champions, drawing: rook, line: "Inter-school team chess, Division B.", since: 2018 }
+    - { title: Swimming, drawing: swim, line: I used to swim., since: 2018, quiet: true }
+    - { title: Chess runner-up, drawing: medal, line: "Inter-school team chess, Division A.", since: 2019 }
+    - { title: Sports captain, drawing: trophy, line: Lyceum International School., since: 2022 }
+    - { title: A/L awards, drawing: cap, line: "Academic Excellence Awards, Cambridge A/L.", since: 2023 }

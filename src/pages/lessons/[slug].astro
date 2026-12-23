@@ -1,0 +1,13 @@
+---
+import PostPage from '../../components/PostPage.astro';
+import { posts } from '../../check/posts.ts';
+
+export async function getStaticPaths() {
+  const all = await posts('lessons');
+  return all.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, next: all.length > 1 ? all[(i + 1) % all.length] : undefined },
+  }));
+}
+---
+<PostPage kind="lessons" {...Astro.props} />
