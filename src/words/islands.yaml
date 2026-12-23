@@ -16,6 +16,7 @@
 #   since    when it went up, as 2026 or 2026-09. Without it, the landmark only shows at Now.
 #   tags     words it can be found by in search
 #   quiet    true keeps it out of the timeline's caption
+#   live     french: it went up on the day my French streak began
 #
 # The names of the drawings are in src/words/drawings.yaml.
 
@@ -62,7 +63,7 @@
   items:
     - { title: Photos, drawing: mountains, line: "My nature photos, free to use.", page: /about#photos, tags: [free, photography] }
     - { title: Chess, drawing: rook, line: "FIDE rated, 1456.", page: /about#numbers, since: 2023-09, quiet: true, tags: [chess, game] }
-    - { title: French, drawing: eiffel, line: Learning it on Duolingo., page: /about#numbers, tags: [french, language] }
+    - { title: French, drawing: eiffel, line: Learning it on Duolingo., page: /about#numbers, live: french, tags: [french, language] }
     - { title: Gym and basketball, drawing: sport, line: Lifting and basketball., page: /about, tags: [sport, gym] }
     - { title: UAlberta, drawing: campus, line: Where I study computer engineering., page: /about, since: 2023-09, tags: [school, engineering] }
 

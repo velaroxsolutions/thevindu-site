@@ -16,6 +16,8 @@ export type Facts = {
   projects: Project[];
   lessons: PostFacts[];
   research: PostFacts[];
+  /** The month the French streak began. Without it, French only shows at Now. */
+  french?: string;
 };
 
 /** Trees take turns, so a row of lessons looks like a forest. */
@@ -40,7 +42,7 @@ export function buildWorld(facts: Facts): World {
     crane,
     past,
     ...places[i],
-    landmarks: from === 'items' ? items.map((item) => ({ page: past ? '/cv' : `/#${id}`, until, ...item })) : sources[from](),
+    landmarks: from === 'items' ? items.map(({ live, ...item }) => ({ page: past ? '/cv' : `/#${id}`, until, ...(live && { since: facts[live] }), ...item })) : sources[from](),
   }));
 
   const world = { islands, threads: facts.threads };

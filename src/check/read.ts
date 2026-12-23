@@ -40,7 +40,7 @@ export const read = <T>(name: string, shape: ZodType<T>): T =>
 
 /** Checks the top of a post: the part between the two lines of dashes. */
 export function checkPost(file: string, text: string) {
-  const top = text.match(/^---\n([\s\S]*?)\n---/)?.[1];
+  const top = text.replaceAll('\r\n', '\n').match(/^---\n([\s\S]*?)\n---/)?.[1];
   if (top === undefined) throw new Error(`${file}, line 1: a post starts with a title and a date between two lines of ---`);
   return check(file, `\n${top}`, post); // the empty line keeps the line numbers right
 }

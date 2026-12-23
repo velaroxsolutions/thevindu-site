@@ -1,11 +1,12 @@
 // Reads the finished site in dist/, for the tests that check it.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 
 export type Page = { file: string; address: string; html: string };
 
 export const pages: Page[] = readdirSync('dist', { recursive: true, encoding: 'utf8' })
   .filter((file) => file.endsWith('.html'))
+  .map((file) => file.replaceAll(sep, '/')) // Windows writes about\\index.html
   .map((file) => ({
     file,
     address: `/${file.replace(/\/?index\.html$/, '')}`,

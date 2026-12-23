@@ -8,6 +8,9 @@ location: Edmonton, AB
 description: I build apps, and share what I learn along the way.
 email: thevindu.edu+site@gmail.com
 
+# Where the live numbers come from.
+accounts: { github: thevindun, duolingo: asphaultskyliner }
+
 # The links at the bottom of every page, in this order.
 links:
   - { name: LinkedIn, page: https://www.linkedin.com/in/thevindu-nagasinghe-9ba2a4342 }

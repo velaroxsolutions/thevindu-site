@@ -23,13 +23,13 @@ The words never know the planet exists, and the planet never has words typed ins
 | --- | --- | --- | --- |
 | `src/words/` | Homepage, pages, projects and threads, as text files | No code | nothing |
 | `src/posts/` | Lessons and research, one file each | One post, one file | nothing |
-| `src/live/` | GitHub year, French streak and the Latest line | If a number fails to load, hide it | nothing |
+| `src/live/` | GitHub year and French streak | If a number fails to load, hide it | nothing |
 | `src/check/` | Reads the words and posts, and stops the build if something is wrong | Every message says which file to fix | `words`, `posts` |
 | `src/world/` | Turns words and posts into one list of islands and landmarks | No drawing, no web page | `check`, `live` |
 | `src/planet/` | Draws the World | No words typed in | `world` |
 | `src/styles/` | Colours, fonts and layout used everywhere | Colours are named once | nothing |
 | `src/photos/` | My photos, already made small | A line in `photos.yaml` for each | nothing |
-| `src/components/` | Parts used on more than one page | Knows nothing about the planet | `check`, `styles`, `photos` |
+| `src/components/` | Parts used on more than one page | Knows nothing about the planet | `check`, `live`, `styles`, `photos` |
 | `src/pages/` | One file per page address | Layout only | `check`, `live`, `world`, `planet`, `styles`, `components` |
 
 `tests/` holds the checks that run on every change: a bug gets a test before it gets a fix. `docs/` holds these docs, which change in the same pull request as the code.
@@ -121,6 +121,17 @@ The planet finds free space for a new island. If there isn’t enough, the build
 5. Thev merges.
 
 If something breaks after that, Vercel can put the previous version back.
+
+## Live numbers
+
+They’re fetched once, when the site is built, and the site is rebuilt every day. When a website doesn’t answer, its number hides. It never shows an old one.
+
+| Number | From | Needs |
+| --- | --- | --- |
+| GitHub year | GitHub | Works without anything. With a `GITHUB_TOKEN` in Vercel it uses GitHub’s official way |
+| French streak | Duolingo | Nothing, but Duolingo never promised it would keep working |
+
+Chess rating and photo views are typed in by hand, in `pages.yaml`.
 
 ## Old addresses
 

@@ -1,11 +1,22 @@
 ---
 import { Image } from 'astro:assets';
+import ChessPuzzle from '../components/ChessPuzzle.astro';
+import FrenchDots from '../components/FrenchDots.astro';
+import GitHubYear from '../components/GitHubYear.astro';
 import Page from '../components/Page.astro';
 import { photos } from '../components/photos.ts';
-import { pages } from '../check/words.ts';
+import { colourOf } from '../components/words.ts';
+import { frenchDays } from '../live/french.ts';
+import { githubYear } from '../live/github.ts';
+import { pages, site } from '../check/words.ts';
 
 const words = pages().about;
-const { chess } = words.numbers;
+const { github, french, chess } = words.numbers;
+const { accounts } = site();
+// Each one is missing when it didn't load, and then its tile hides.
+const year = await githubYear(accounts.github);
+const days = await frenchDays(accounts.duolingo);
+const say = (n: number) => n.toLocaleString('en-CA');
 ---
 <Page title={words.title} description={words.intro}>
   <div class="wrap">
@@ -16,7 +27,23 @@ const { chess } = words.numbers;
 
     <section id="numbers">
       <h2>{words.numbers.title}</h2>
-      <p><b>{chess.number}</b> <a href={chess.page}>{chess.line}</a></p>
+      <div class="tiles">
+        {year && (
+          <a class="tile whole" href={github.page} style={`--colour: ${colourOf('projects')}`}>
+            <div><b>{say(year.total)}</b><span class="says">{github.line}</span></div>
+            <GitHubYear days={year.days} />
+          </a>
+        )}
+        {days && (
+          <a class="tile small" href={french.page}>
+            <FrenchDots days={days} />
+            <div><b>{say(days)}</b><span>{french.line}</span></div>
+          </a>
+        )}
+        <div class:list={['tile', days ? 'big' : 'whole', 'chess']}>
+          <ChessPuzzle><b>{chess.number}</b><a href={chess.page}>{chess.line}</a></ChessPuzzle>
+        </div>
+      </div>
     </section>
 
     <section id="photos">
@@ -37,11 +64,21 @@ const { chess } = words.numbers;
   .intro { max-width: 36em; margin: 26px 0 24px; font-size: 1.2rem; }
   section { padding-block: 28px 56px; }
   h2 { margin-bottom: 14px; font-size: 1.6rem; }
+  .tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+  .tile { display: grid; gap: 18px; min-width: 0; padding: clamp(20px, 2.4vw, 32px); background: var(--surface); color: var(--muted); text-decoration: none; }
+  .tile b { display: block; font: 600 clamp(1.9rem, 3.4vw, 3rem)/1.1 var(--display); letter-spacing: -0.02em; }
+  .whole { grid-column: 1 / -1; }
+  .small { grid-column: span 5; grid-template-columns: 1fr 1fr; align-items: center; }
+  .big { grid-column: span 7; }
+  .chess { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: center; gap: 28px; }
+
   .photos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 22px 0; }
   .photos img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; transition: translate 0.25s; }
   .photos img:hover { translate: 0 -6px; }
 
   @media (max-width: 720px) {
+    .tile { grid-column: 1 / -1; }
+    .chess { grid-template-columns: minmax(0, 1fr); }
     .photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>

@@ -3,17 +3,24 @@
 import { Image } from 'astro:assets';
 import Side from './Side.astro';
 import { photos } from '../photos.ts';
-import { pages, type IslandWords } from '../../check/words.ts';
+import { frenchDays } from '../../live/french.ts';
+import { githubYear } from '../../live/github.ts';
+import { pages, site, type IslandWords } from '../../check/words.ts';
 
 interface Props { island: IslandWords }
 const { island } = Astro.props;
 const { numbers } = pages().about;
+const { accounts } = site();
+const year = await githubYear(accounts.github);
+const days = await frenchDays(accounts.duolingo);
 ---
 <Side island={island}>
   <a class="photos" href="/about#photos" aria-label="My photos" data-landmark="Photos">
     {photos().slice(0, 4).map(({ src }) => <Image src={src} alt="" width={260} height={260} quality={70} loading="lazy" />)}
   </a>
   <dl>
+    {year && <div><dd>{year.total.toLocaleString('en-CA')}</dd><dt>{numbers.github.short}</dt></div>}
+    {days && <div data-landmark="French"><dd>{days.toLocaleString('en-CA')}</dd><dt>{numbers.french.short}</dt></div>}
     <div data-landmark="Chess"><dd>{numbers.chess.number}</dd><dt>{numbers.chess.short}</dt></div>
     <div><dd>{numbers.photos.number}</dd><dt>{numbers.photos.short}</dt></div>
   </dl>

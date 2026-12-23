@@ -23,6 +23,7 @@ export const site = z.strictObject({
   location: text,
   description: text,
   email: z.email(),
+  accounts: z.strictObject({ github: text, duolingo: text }),
   links: z.array(z.strictObject({ name: text, page })).min(1),
 });
 
@@ -44,6 +45,7 @@ const landmark = z.strictObject({
   since: date.optional(),
   tags,
   quiet: z.boolean().default(false),
+  live: z.enum(['french']).optional(),
 });
 
 export const islands = z
@@ -93,6 +95,9 @@ export const photos = z.array(z.strictObject({ file: z.string().regex(/\.jpg$/, 
 
 const heading = z.strictObject({ title: text, line: text });
 
+/** The words around a live number. */
+const number = z.strictObject({ line: text, short: text, page });
+
 export const pages = z.strictObject({
   lessons: heading,
   research: heading.extend({ notes: button.extend({ line: text }) }),
@@ -101,6 +106,8 @@ export const pages = z.strictObject({
     intro: text,
     numbers: z.strictObject({
       title: text,
+      github: number,
+      french: number,
       chess: z.strictObject({ number: text, line: text, short: text, page }),
       photos: z.strictObject({ number: text, short: text }),
     }),

@@ -23,6 +23,8 @@ about:
   intro: I’m Thev. I study computer engineering at the University of Alberta and build things under the name Velarox. I moved from Sri Lanka to Edmonton for university. I’m quiet until you know me.
   numbers:
     title: My numbers
+    github: { line: contributions on GitHub this past year, short: GitHub contributions this year, page: https://github.com/thevindun }
+    french: { line: "days of French in a row, one dot each", short: days of French, page: https://www.duolingo.com/profile/asphaultskyliner }
     chess: { number: "1456", line: My FIDE chess rating, short: chess rating, page: https://ratings.fide.com/profile/29900395 }
     photos: { number: 72.5K+, short: photo views }
   photos:

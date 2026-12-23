@@ -17,6 +17,8 @@
   --ball-lit: light-dark(#FFFFFF, #23263A);
   --ball: light-dark(#EEEFF4, #161826);
   --ball-edge: light-dark(#E4E5EC, #11131F);
+  --square: light-dark(#C5C8DA, #565B84);  /* the chess board */
+  --square-pale: light-dark(#ECEDF4, #9297BA);
   --night: #0C0D16;                        /* dark in both themes */
   --paper: #FFFFFF;                        /* white in both themes */
 
