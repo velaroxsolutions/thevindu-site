@@ -1,0 +1,55 @@
+---
+// Everything a recruiter wants to know, on one card. It opens from "Skip to the point" and tops the résumé.
+import { projects, resume, site } from '../check/words.ts';
+
+interface Props { onResume?: boolean }
+const { onResume = false } = Astro.props;
+const { fullName, location, links } = site();
+const { short, openTo } = resume();
+const shipped = projects().filter((p) => !p.earlier && p.id !== 'aperis');
+const link = (name: string) => links.find((l) => l.name === name)!.page;
+const bare = (page: string) => page.replace(/^https:\/\/(www\.)?/, '');
+---
+<div class="card">
+  <div>
+    <h2>{fullName}</h2>
+    <p>{short.study}. {location}.</p>
+    <p class="open"><b>{openTo}</b></p>
+  </div>
+  <dl>
+    <dt>Building</dt><dd>{short.building}</dd>
+    <dt>Shipped</dt><dd>{shipped.map((p, i) => <>{i > 0 && ', '}<a href={`/projects/${p.id}`}>{p.title}</a></>)}</dd>
+    <dt>Working as</dt><dd>{short.work}</dd>
+    <dt>Tools</dt><dd>{short.tools}</dd>
+  </dl>
+  <div class="buttons">
+    {!onResume && <a class="button" href="/cv">Full résumé</a>}
+    <a class:list={['button', { quiet: !onResume }]} data-mail="Hello Thev" href={link('LinkedIn')}>Email me</a>
+    <a class="button quiet" data-print={bare(link('LinkedIn'))} href={link('LinkedIn')}>LinkedIn</a>
+    <a class="button quiet" data-print={bare(link('GitHub'))} href={link('GitHub')}>GitHub</a>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .card { display: grid; gap: 20px; }
+  h2 { font-size: clamp(1.4rem, 4vw, 1.85rem); line-height: 1.2; }
+  h2 + p { margin-top: 10px; }
+  .open { margin-top: 8px; }
+  .open::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 9px; border-radius: 50%; background: var(--iris); }
+  dl { display: grid; grid-template-columns: 110px 1fr; gap: 10px 20px; padding-top: 20px; border-top: 1px solid var(--hair); font-size: 1rem; }
+  dt { color: var(--muted); }
+
+  @media (max-width: 720px) {
+    dl { grid-template-columns: 1fr; gap: 2px; }
+    dd { margin-bottom: 10px; }
+  }
+  @media print {
+    .card { gap: 8px; }
+    dl { grid-template-columns: 110px 1fr; gap: 3px 20px; padding-top: 8px; font-size: 11.5px; }
+    dd { margin: 0; }
+    /* On paper a button can't be clicked, so it shows its address. */
+    .button { all: unset; font-size: 0; }
+    .button::after { content: attr(data-print); font-size: 11.5px; margin-right: 22px; }
+  }
+</style>
