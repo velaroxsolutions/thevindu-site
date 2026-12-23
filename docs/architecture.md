@@ -80,6 +80,7 @@ A mistake stops the build with a message like `src/words/islands.yaml, line 34: 
 | `landmarks` | Builds one flag or tree out of dots |
 | `plots` | Decides where each landmark stands, so none overlap |
 | `standing` | Shows the landmarks and their names, and lights up the matching row |
+| `threads` | The arcs between related things, and the line about them on the side screen |
 | `crane` | The turning crane on Now |
 | `signs` | One sign and one name per island, for the front page |
 | `name` | Spells “thev” once per visit, then becomes the planet |

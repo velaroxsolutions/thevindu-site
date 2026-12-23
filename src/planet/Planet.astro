@@ -49,6 +49,11 @@ const data = JSON.stringify(world).replaceAll('<', '\\u003c');
   .hands :global(.landmark-name.small.shown:not(:hover, .lit)) { opacity: 0; }
   .hands :global(.landmark-name.small:is(:hover, .lit)) { z-index: 2; }
 
+  /* Made in threads.ts, on the side screens. */
+  :global(.thread-note) { min-height: 3.2em; padding-top: 14px; border-top: 1px solid var(--hair); font-size: 0.95rem; line-height: 2.1; }
+  :global(.thread-note a) { display: inline-block; margin-right: 6px; padding: 9px 13px; border-radius: 99px; background: color-mix(in srgb, var(--colour) 18%, var(--surface)); color: var(--ink); font-weight: 600; font-size: 0.88rem; line-height: 1; text-decoration: none; transition: background 0.2s, color 0.2s; }
+  :global(.thread-note a:hover) { background: color-mix(in srgb, var(--colour) 78%, var(--night)); color: var(--paper); }
+
   @media (max-width: 900px) {
     .hands :global(.landmark-name) { max-width: min(92px, 21vw); padding: 2px 4px; font-size: 0.72rem; line-height: 1.15; white-space: normal; }
     .hands :global(.island-name) { padding: 8px 11px; font-size: 0.82rem; }

@@ -13,8 +13,10 @@ import { createSigns } from './signs.ts';
 import { turner } from './sphere.ts';
 import { createStanding } from './standing.ts';
 import { createStops } from './stops.ts';
+import { createThreads } from './threads.ts';
 
-export function startPlanet(root: HTMLElement, { islands }: World) {
+export function startPlanet(root: HTMLElement, world: World) {
+  const { islands } = world;
   const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(name)!;
   const headline = document.querySelector<HTMLElement>('.front h1')!;
   const layer = find('.hands'), ball = find('.ball');
@@ -26,9 +28,10 @@ export function startPlanet(root: HTMLElement, { islands }: World) {
   const ground = createGround(islands, innerWidth < 760 ? 1500 : 2300, (place, i) => isCovered(arriving[i](place), plots[i]));
   const signs = createSigns(layer, islands, headline);
   const standing = createStanding(layer, islands, plots);
+  const threads = createThreads(world, standing);
   const cranes = islands.map((island) => (island.crane ? createCrane(island, colourOf(island.colour)) : null));
   const ring = createRing(document.querySelector<HTMLElement>('.ring')!, islands.map((i) => colourOf(i.colour)));
-  const name = spellName(ring.wrap([...ground.dots, ...signs.dots, ...standing.dots, ...cranes.flatMap((c) => c?.dots ?? [])]), 'thev');
+  const name = spellName(ring.wrap([...ground.dots, ...signs.dots, ...standing.dots, ...threads.dots, ...cranes.flatMap((c) => c?.dots ?? [])]), 'thev');
   const paint = createPainter(find<HTMLCanvasElement>('canvas'), name.dots);
   if (!paint) return; // no graphics: the page reads fine without the planet
 
@@ -61,6 +64,7 @@ export function startPlanet(root: HTMLElement, { islands }: World) {
     ground.focus(island);
     signs.update(scene, id === 'front' && name.share() > 0.9);
     standing.update(scene, island, arrived);
+    threads.update(scene, island);
     cranes.forEach((crane) => crane?.update(scene, island >= 0));
     ring.update(scene);
 

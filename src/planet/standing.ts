@@ -5,6 +5,11 @@ import type { Plot } from './plots.ts';
 import { colourOf, wake, type Dot, type Scene } from './scene.ts';
 import { mix } from './sphere.ts';
 
+/** How long something you flew to stays lit, in seconds, while the page settles. */
+const STAY = 1.5;
+
+export type Standing = ReturnType<typeof createStanding>;
+
 export function createStanding(layer: HTMLElement, islands: Island[], plots: Plot[][]) {
   const all = islands.flatMap((island, number) =>
     plots[number].map((plot, i) => {
@@ -22,6 +27,8 @@ export function createStanding(layer: HTMLElement, islands: Island[], plots: Plo
 
   /** The landmark someone points at, or -1. */
   let lit = -1;
+  /** The landmark you're flying to, or -1, and until when it stays lit after landing. */
+  let flyingTo = -1, stayUntil = 0;
   const light = (n: number) => {
     lit = n;
     all.forEach(({ row, name, showing }, i) => {
@@ -35,16 +42,34 @@ export function createStanding(layer: HTMLElement, islands: Island[], plots: Plo
   all.forEach(({ name, row }, n) => {
     for (const element of [name, row]) {
       element?.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && light(n));
-      element?.addEventListener('pointerleave', () => light(-1));
+      element?.addEventListener('pointerleave', () => performance.now() > stayUntil && light(-1));
       element?.addEventListener('focusin', () => light(n));
       element?.addEventListener('focusout', () => light(-1));
     }
   });
 
+  const land = (n: number) => {
+    flyingTo = -1;
+    stayUntil = performance.now() + STAY * 1000;
+    light(n);
+  };
+
   return {
+    landmarks: all.map(({ landmark, island, plot }) => ({ title: landmark.title, island, place: plot.place })),
+    get lit() {
+      return lit;
+    },
+    /** Flies to a landmark's island and lights the landmark up on arrival. */
+    flyTo(n: number) {
+      light(-1);
+      flyingTo = n;
+      document.getElementById(islands[all[n].island].id)?.scrollIntoView();
+      wake();
+    },
     dots: all.flatMap((s): Dot[] => s.dots),
     /** `at` is the island you're at, or -1. Names only show once you've `arrived`. */
     update(scene: Scene, at: number, arrived: boolean) {
+      if (flyingTo >= 0 && arrived && all[flyingTo].island === at) land(flyingTo);
       const { view, width, height } = scene;
       const taken: { x: number; y: number; width: number }[] = [];
 
