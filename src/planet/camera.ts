@@ -16,6 +16,9 @@ export const facingIsland = ({ lon, lat }: Island) => ({ yaw: facing(lon), tilt:
 export function createCamera(islands: Island[], headline: HTMLElement) {
   /** Which way the front page looks: the longitude in front, and how far it leans. */
   const front = { lon: 1.75, lean: 0.3 };
+  /** Where the timeline wants the front page to look, and how big the planet is by then. */
+  let aim: { lon: number; lean: number } | null = null;
+  let size = 1;
   /** How far a hand has turned an island. It springs back when you let go. */
   const nudge = { yaw: 0, tilt: 0 };
   let now: View | null = null;
@@ -24,13 +27,13 @@ export function createCamera(islands: Island[], headline: HTMLElement) {
   /** On phones, the planet takes exactly the room between the menu and the headline. */
   const frontView = ({ width, height }: Scene): View => {
     const turn = { yaw: facing(front.lon), tilt: front.lean };
-    if (!isPhone(width)) return { ...turn, x: width * 0.55, y: height * 0.53, radius: Math.min(height * 0.37, width * 0.3) };
+    if (!isPhone(width)) return { ...turn, x: width * 0.55, y: height * 0.53, radius: Math.min(height * 0.37, width * 0.3) * size };
 
     const top = 128;
     const bottom = headline.getBoundingClientRect().top + scrollY - 8;
     const radius = Math.max(70, Math.min(width * 0.4, (bottom - top) / 2.08));
     const spare = Math.max(0, (bottom - top - 2.08 * radius) / 2);
-    return { ...turn, x: width * 0.5, y: Math.max(bottom - radius - spare, top + radius), radius };
+    return { ...turn, x: width * 0.5, y: Math.max(bottom - radius - spare, top + radius), radius: radius * size };
   };
 
   /** Next to the side screen, or above it on phones. */
@@ -57,6 +60,7 @@ export function createCamera(islands: Island[], headline: HTMLElement) {
   return {
     /** Turns the planet by hand. */
     turn(across: number, down: number) {
+      aim = null;
       if (onFront) {
         front.lon += across;
         front.lean = clamp(front.lean - down, -0.9, 1);
@@ -66,15 +70,27 @@ export function createCamera(islands: Island[], headline: HTMLElement) {
       }
     },
 
+    /** Looks at an island from the front page, for the timeline. */
+    lookAt(island: Island | null) {
+      aim = island && { lon: island.lon, lean: island.past ? 0.42 - island.lat : 0.3 };
+      if (!island && front.lean < 0) front.lean = 0.3;
+    },
+
     /** What the planet does by itself. `thrown` is the speed it was let go at, and `hold` keeps it still. */
     drift(scene: Scene, thrown: number, hold: boolean) {
-      if (onFront) front.lon += (thrown - (hold ? 0 : SPIN)) * scene.seconds;
+      if (onFront && aim) {
+        front.lon += shortWay(aim.lon - front.lon) * scene.ease(3.2);
+        front.lean = mix(front.lean, aim.lean, scene.ease(3.2));
+      } else if (onFront) {
+        front.lon += (thrown - (hold ? 0 : SPIN)) * scene.seconds;
+      }
       nudge.yaw *= 1 - scene.ease(2.2);
       nudge.tilt *= 1 - scene.ease(2.2);
     },
 
-    /** Moves toward where the page is. The answer says if it has arrived. */
-    update(scene: Scene, { from, to, along, at }: Position, holding: boolean) {
+    /** Moves toward where the page is. `share` is how much of the planet's story has happened. The answer says if it has arrived. */
+    update(scene: Scene, { from, to, along, at }: Position, holding: boolean, share: number) {
+      size = mix(size, 0.72 + 0.28 * share, scene.ease(5));
       onFront = at.id === 'front';
       const a = viewAt(from, scene), b = viewAt(to, scene);
       const goal: View = {

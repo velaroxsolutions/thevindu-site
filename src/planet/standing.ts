@@ -10,11 +10,13 @@ const STAY = 1.5;
 
 export type Standing = ReturnType<typeof createStanding>;
 
+type Timeline = { open: boolean; exists: (landmark: Landmark) => boolean };
+
 export function createStanding(layer: HTMLElement, islands: Island[], plots: Plot[][]) {
   const all = islands.flatMap((island, number) =>
     plots[number].map((plot, i) => {
       const landmark = island.landmarks[i], showing = hidden();
-      const name = nameTag(landmark, plot.small);
+      const name = nameTag(landmark);
       layer.append(name);
       const { place, size, small } = plot;
       return {
@@ -46,6 +48,12 @@ export function createStanding(layer: HTMLElement, islands: Island[], plots: Plo
       element?.addEventListener('focusin', () => light(n));
       element?.addEventListener('focusout', () => light(-1));
     }
+    // On the front page, a landmark first flies you to its island.
+    name.addEventListener('click', (event) => {
+      if (document.documentElement.dataset.at !== 'front' || event.metaKey || event.ctrlKey || islands[all[n].island].past) return;
+      event.preventDefault();
+      standing.flyTo(n);
+    });
   });
 
   const land = (n: number) => {
@@ -54,7 +62,7 @@ export function createStanding(layer: HTMLElement, islands: Island[], plots: Plo
     light(n);
   };
 
-  return {
+  const standing = {
     landmarks: all.map(({ landmark, island, plot }) => ({ title: landmark.title, island, place: plot.place })),
     get lit() {
       return lit;
@@ -68,36 +76,41 @@ export function createStanding(layer: HTMLElement, islands: Island[], plots: Plo
     },
     dots: all.flatMap((s): Dot[] => s.dots),
     /** `at` is the island you're at, or -1. Names only show once you've `arrived`. */
-    update(scene: Scene, at: number, arrived: boolean) {
+    update(scene: Scene, at: number, arrived: boolean, timeline: Timeline) {
       if (flyingTo >= 0 && arrived && all[flyingTo].island === at) land(flyingTo);
       const { view, width, height } = scene;
       const taken: { x: number; y: number; width: number }[] = [];
 
       all.forEach(({ landmark, island, plot, showing, name }, n) => {
-        const exists = !landmark.until; // past islands wait for the timeline
-        showing.out = mix(showing.out, at >= 0 && exists ? 1 : 0, scene.ease(7));
-        showing.faded = island !== at || (lit >= 0 && lit !== n);
+        const stands = (at >= 0 || timeline.open) && timeline.exists(landmark);
+        showing.out = mix(showing.out, stands ? 1 : 0, scene.ease(7));
+        showing.faded = (at >= 0 && island !== at) || (lit >= 0 && lit !== n);
 
-        const [px, py] = scene.turn(plot.place);
+        const [px, py, pz] = scene.turn(plot.place);
         const wide = name.offsetWidth;
         const x = view.x + px * view.radius - wide / 2, y = view.y + py * view.radius + 7;
         const onScreen = x > 2 && x + wide < width - 2 && y > 74 && y < height - 30;
-        const free = plot.small || !taken.some((t) => Math.abs(t.y - y) < 20 && x < t.x + t.width && t.x < x + wide);
-        const show = island === at && exists && arrived && onScreen && free;
+        // On the front page, names wait until someone points at them, so they can't get in each other's way.
+        const quiet = plot.small || at < 0;
+        const free = quiet || !taken.some((t) => Math.abs(t.y - y) < 20 && x < t.x + t.width && t.x < x + wide);
+        const near = at < 0 ? pz > 0.15 : island === at && arrived;
+        const show = stands && near && onScreen && free;
 
         name.classList.toggle('shown', show);
+        name.classList.toggle('quiet', quiet);
         if (!show) return;
-        if (!plot.small) taken.push({ x, y, width: wide });
+        if (!quiet) taken.push({ x, y, width: wide });
         name.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
         name.style.setProperty('--sign', `${(plot.size * view.radius * 2.4).toFixed(0)}px`);
       });
     },
   };
+  return standing;
 }
 
-function nameTag({ title, page }: Landmark, small: boolean) {
+function nameTag({ title, page }: Landmark) {
   const name = document.createElement('a');
-  name.className = small ? 'landmark-name small' : 'landmark-name';
+  name.className = 'landmark-name';
   name.href = page;
   name.textContent = title;
   name.draggable = false;

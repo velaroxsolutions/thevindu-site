@@ -11,6 +11,7 @@ import { createRing } from './ring.ts';
 import { colourOf, Scene } from './scene.ts';
 import { createSigns } from './signs.ts';
 import { turner } from './sphere.ts';
+import { createSlider } from './slider.ts';
 import { createStanding } from './standing.ts';
 import { createStops } from './stops.ts';
 import { createThreads } from './threads.ts';
@@ -38,6 +39,7 @@ export function startPlanet(root: HTMLElement, world: World) {
   // ---- Everything that moves it ----
   const stops = createStops(islands);
   const camera = createCamera(islands, headline);
+  const timeline = createSlider(islands, camera.lookAt);
   const hands = createHands(layer, {
     radius: () => scene.view.radius,
     onTurn: (across, down) => {
@@ -55,15 +57,17 @@ export function startPlanet(root: HTMLElement, world: World) {
     scene.next(seconds);
 
     if (!hands.holding) {
-      camera.drift(scene, hands.speed, signs.pointedAt);
+      camera.drift(scene, hands.speed, signs.pointedAt || timeline.open);
       hands.speed *= 1 - scene.ease(3);
     }
     const position = stops.where(scene.moving);
-    const arrived = camera.update(scene, position, hands.holding);
+    const arrived = camera.update(scene, position, hands.holding, timeline.share);
     const { id, island } = position.at;
-    ground.focus(island);
-    signs.update(scene, id === 'front' && name.share() > 0.9);
-    standing.update(scene, island, arrived);
+    if (id !== 'front') timeline.close();
+    ground.update(scene, island, timeline.moment);
+    const ready = id === 'front' && name.share() > 0.9;
+    signs.update(scene, !ready ? 'off' : timeline.open ? 'names' : 'signs', ground.grown);
+    standing.update(scene, island, arrived, timeline);
     threads.update(scene, island);
     cranes.forEach((crane) => crane?.update(scene, island >= 0));
     ring.update(scene);

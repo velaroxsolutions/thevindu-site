@@ -10,6 +10,7 @@ import ProjectsSide from '../components/sides/ProjectsSide.astro';
 import Planet from '../planet/Planet.astro';
 import Search from '../planet/Search.astro';
 import SearchButton from '../planet/SearchButton.astro';
+import Timeline from '../planet/Timeline.astro';
 import { posts } from '../check/posts.ts';
 import { home, islands, site } from '../check/words.ts';
 import { world } from '../world/index.ts';
@@ -30,8 +31,8 @@ const research = await posts('research');
         <p>{words.who}</p>
       </div>
       <div class="under">
-        <p><b>{words.planet}</b> {words.hint}</p>
-        <div class="tools"><MotionButton /></div>
+        <p><b>{words.planet}</b> <span class="hint">{words.hint}</span></p>
+        <div class="tools"><Timeline words={words.timeline} /><MotionButton /></div>
       </div>
     </div>
   </section>
@@ -59,7 +60,7 @@ const research = await posts('research');
 <style>
   /* The words let the mouse through, so the planet can be dragged behind them. */
   .stop, .end { position: relative; z-index: 3; pointer-events: none; overflow-anchor: none; }
-  .front :global(:is(a, button)), .end a { pointer-events: auto; }
+  .front :global(:is(a, button, input)), .end a { pointer-events: auto; }
 
   .stop { min-height: 100svh; scroll-margin-top: -90px; }
   .stop > .wrap { min-height: 100svh; display: grid; align-items: center; padding-block: 90px; }
@@ -74,6 +75,9 @@ const research = await posts('research');
   .under { position: absolute; left: 10%; right: 0; bottom: 14px; display: grid; justify-items: center; gap: 2px; font-size: 0.95rem; color: var(--muted); }
   .under b { margin-right: 6px; font: 600 1rem/1.4 var(--display); }
   .tools { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+
+  /* The timeline takes the room of the buttons while it's open. */
+  :global(.timeline-open) .hint, :global(.timeline-open .front :is(.grow, .motion)) { display: none; }
 
   .end { padding-block: 14vh 10vh; text-align: center; }
   .ring { width: min(100%, 680px); aspect-ratio: 1.5; margin-inline: auto; padding: 10%; display: grid; place-content: center; justify-items: center; gap: 22px; }
@@ -92,7 +96,8 @@ const research = await posts('research');
     .say p { max-width: none; font-size: 1rem; }
     .under { left: var(--pad); right: var(--pad); bottom: 66px; justify-items: stretch; }
     .under p { display: none; }
-    .tools { justify-content: end; }
+    .tools { justify-content: space-between; }
+    :global(.timeline-open) .say p { visibility: hidden; }
   }
   @media (max-width: 720px) {
     .ring { aspect-ratio: 1; padding: 14%; }

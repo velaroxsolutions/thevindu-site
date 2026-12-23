@@ -1,12 +1,13 @@
 // The dots that make the sea and the islands.
 import type { Island } from '../world/types.ts';
-import { apart, evenly, latOf, lonOf, onBall, type Vec } from './sphere.ts';
+import { apart, evenly, latOf, lonOf, mix, onBall, type Vec } from './sphere.ts';
+import { grownAt, type Moment } from './timeline.ts';
 import { colourOf, dotScale, type Dot, type Scene, type Spot } from './scene.ts';
 
 /** `covered` says which places stay empty, because a landmark stands in front of them. */
 export function createGround(islands: Island[], count: number, covered: (place: Vec, island: number) => boolean) {
   /** How much of each island is above the water, from 0 to 1. */
-  const grown = islands.map((i) => (i.past ? 0 : 1));
+  const grown = islands.map((island) => grownAt(island, null));
   /** The island you're at, or -1. The others fade a little. */
   let focus = -1;
   const middles = islands.map((i) => onBall(i.lon, i.lat));
@@ -31,7 +32,15 @@ export function createGround(islands: Island[], count: number, covered: (place: 
       },
     ];
   });
-  return { dots, grown, focus: (island: number) => void (focus = island) };
+  return {
+    dots,
+    grown,
+    /** `at` is the island you're at, or -1. */
+    update(scene: Scene, at: number, moment: Moment) {
+      focus = at;
+      islands.forEach((island, i) => (grown[i] = mix(grown[i], grownAt(island, moment), scene.ease(5))));
+    },
+  };
 }
 
 /** Which island a place belongs to, or -1 for the sea. `out` is 0 in the middle of the island and 1 at its beach. */

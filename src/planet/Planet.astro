@@ -45,9 +45,9 @@ const data = JSON.stringify(world).replaceAll('<', '\\u003c');
   .hands :global(.landmark-name.shown) { opacity: 1; visibility: visible; }
   .hands :global(.landmark-name:is(:hover, .lit)) { background: var(--ink); color: var(--mist); }
   .hands :global(.landmark-name::before) { content: ''; position: absolute; left: 50%; bottom: 100%; width: var(--sign); height: var(--sign); translate: -50% 0; }
-  /* Older landmarks keep their name to themselves until someone points at them. */
-  .hands :global(.landmark-name.small.shown:not(:hover, .lit)) { opacity: 0; }
-  .hands :global(.landmark-name.small:is(:hover, .lit)) { z-index: 2; }
+  /* Some landmarks keep their name to themselves until someone points at them. */
+  .hands :global(.landmark-name.quiet.shown:not(:hover, .lit)) { opacity: 0; }
+  .hands :global(.landmark-name.quiet:is(:hover, .lit)) { z-index: 2; }
 
   /* Made in threads.ts, on the side screens. */
   :global(.thread-note) { min-height: 3.2em; padding-top: 14px; border-top: 1px solid var(--hair); font-size: 0.95rem; line-height: 2.1; }

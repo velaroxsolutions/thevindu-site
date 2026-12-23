@@ -1,0 +1,31 @@
+---
+// "Watch it grow", and the slider that opens from it.
+interface Props { words: { play: string; now: string; done: string } }
+const { words } = Astro.props;
+---
+<button class="grow" type="button">
+  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1v10L11 6z" /></svg>
+  {words.play}
+</button>
+<div class="timeline" data-now={words.now} hidden>
+  <input type="range" min="0" max="1" value="1" aria-label={words.play} />
+  <output>{words.now}</output>
+  <button class="done" type="button">{words.done}</button>
+</div>
+
+<style>
+  :is(.grow, .done) { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 10px; border: 0; background: none; font-weight: 600; font-size: 0.95rem; color: var(--ink); }
+  :is(.grow, .done):hover { text-decoration: underline; text-decoration-color: var(--iris); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  svg { width: 13px; fill: var(--ink); }
+  .timeline { display: flex; align-items: center; gap: 14px; min-height: 44px; }
+  input { width: 240px; height: 44px; accent-color: var(--iris); cursor: grab; }
+  output { width: 260px; overflow: hidden; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+  @media (scripting: none) { .grow { display: none; } }
+
+  @media (max-width: 900px) {
+    .grow { margin-left: -10px; }
+    .timeline { flex-wrap: wrap; gap: 0 10px; width: 100%; }
+    input { flex: 1; min-width: 0; }
+    output { order: -1; width: 100%; }
+  }
+</style>

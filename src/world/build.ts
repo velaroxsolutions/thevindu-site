@@ -40,7 +40,7 @@ export function buildWorld(facts: Facts): World {
     crane,
     past,
     ...places[i],
-    landmarks: from === 'items' ? items.map((item) => ({ page: `/#${id}`, until, ...item })) : sources[from](),
+    landmarks: from === 'items' ? items.map((item) => ({ page: past ? '/cv' : `/#${id}`, until, ...item })) : sources[from](),
   }));
 
   const world = { islands, threads: facts.threads };
