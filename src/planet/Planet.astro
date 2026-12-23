@@ -16,6 +16,9 @@ const data = JSON.stringify(world).replaceAll('<', '\\u003c');
 
 <script>
   import { startPlanet } from './index.ts';
+  import { rememberSpot } from './return.ts';
+
+  rememberSpot();
   const root = document.querySelector<HTMLElement>('.planet')!;
   startPlanet(root, JSON.parse(root.querySelector('.world')!.textContent!));
 </script>

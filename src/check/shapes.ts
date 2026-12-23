@@ -32,6 +32,7 @@ export const home = z.strictObject({
   planet: text,
   hint: text,
   timeline: z.strictObject({ play: text, now: text, done: text }),
+  search: z.strictObject({ button: text, topics: z.array(text), none: text }),
   end: z.strictObject({ question: text, button: text, creed: text }),
 });
 

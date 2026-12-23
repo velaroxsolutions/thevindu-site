@@ -11,6 +11,11 @@ timeline:
   now: Now
   done: Done
 
+search:
+  button: Search
+  topics: [apps, AI, lessons, free]
+  none: Nothing by that name yet.
+
 end:
   question: See something differently?
   button: Tell me

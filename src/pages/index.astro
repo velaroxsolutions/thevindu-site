@@ -8,6 +8,8 @@ import BlocksSide from '../components/sides/BlocksSide.astro';
 import PostsSide from '../components/sides/PostsSide.astro';
 import ProjectsSide from '../components/sides/ProjectsSide.astro';
 import Planet from '../planet/Planet.astro';
+import Search from '../planet/Search.astro';
+import SearchButton from '../planet/SearchButton.astro';
 import { posts } from '../check/posts.ts';
 import { home, islands, site } from '../check/words.ts';
 import { world } from '../world/index.ts';
@@ -17,7 +19,9 @@ const lessons = await posts('lessons');
 const research = await posts('research');
 ---
 <Page>
+  <SearchButton slot="menu" words={words.search.button} />
   <Planet name={words.planet} world={await world()} />
+  <Search words={words.search} />
 
   <section class="stop front" data-stop="front">
     <div class="wrap">

@@ -87,11 +87,13 @@ A mistake stops the build with a message like `src/words/islands.yaml, line 34: 
 | `ring` | Turns the planet into the ring at the end |
 | `camera` | Where the planet sits and which way it faces, for each stop |
 | `hands` | Dragging |
+| `return` | Puts you back where you were on the planet |
+| `search`, `Search.astro` | Finds landmarks, and the box you type in |
 | `paint` | Sends the dots to the screen |
 
 **The main idea:** a dot is a small rule. Given the scene right now, it says where it is and how it looks. The ground, the flags and the threads are all lists of dots, and `paint` draws them without knowing which is which. So a new kind of thing on the planet never means touching the drawing code.
 
-`sphere` and `plots` are pure maths: same input, same answer, nothing on screen. That makes them the easiest to test and to understand first.
+`sphere`, `plots` and `search` are pure: same input, same answer, nothing on screen. That makes them the easiest to test and to understand first.
 
 ## Adding to the planet
 
