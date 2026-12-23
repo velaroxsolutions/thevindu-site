@@ -5,22 +5,29 @@ import { createGround } from './ground.ts';
 import { createHands } from './hands.ts';
 import { spellName } from './name.ts';
 import { createPainter } from './paint.ts';
-import { Scene } from './scene.ts';
+import { createRing } from './ring.ts';
+import { colourOf, Scene } from './scene.ts';
 import { createSigns } from './signs.ts';
+import { createStops } from './stops.ts';
 
-export function startPlanet(root: HTMLElement, world: World) {
+export function startPlanet(root: HTMLElement, { islands }: World) {
   const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(name)!;
   const headline = document.querySelector<HTMLElement>('.front h1')!;
+  const layer = find('.hands'), ball = find('.ball');
   const scene = new Scene();
-  const ground = createGround(world.islands, innerWidth < 760 ? 1500 : 2300);
-  const signs = createSigns(find('.hands'), world.islands, headline);
-  const name = spellName([...ground.dots, ...signs.dots], 'thev');
+
+  // ---- Everything made of dots ----
+  const ground = createGround(islands, innerWidth < 760 ? 1500 : 2300);
+  const signs = createSigns(layer, islands, headline);
+  const ring = createRing(document.querySelector<HTMLElement>('.ring')!, islands.map((i) => colourOf(i.colour)));
+  const name = spellName(ring.wrap([...ground.dots, ...signs.dots]), 'thev');
   const paint = createPainter(find<HTMLCanvasElement>('canvas'), name.dots);
   if (!paint) return; // no graphics: the page reads fine without the planet
 
-  const ball = find('.ball');
-  const camera = createCamera(headline);
-  const hands = createHands(find('.hands'), {
+  // ---- Everything that moves it ----
+  const stops = createStops(islands);
+  const camera = createCamera(islands, headline);
+  const hands = createHands(layer, {
     radius: () => scene.view.radius,
     onTurn: (across, down) => {
       camera.turn(across, down);
@@ -28,6 +35,7 @@ export function startPlanet(root: HTMLElement, world: World) {
     },
   });
 
+  // ---- One frame ----
   let waiting = 0, last = performance.now();
   const draw = (now: number) => {
     waiting = 0;
@@ -36,11 +44,14 @@ export function startPlanet(root: HTMLElement, world: World) {
     scene.next(seconds);
 
     if (!hands.holding) {
-      camera.spin(scene, hands.speed, signs.pointedAt);
+      camera.drift(scene, hands.speed, signs.pointedAt);
       hands.speed *= 1 - scene.ease(3);
     }
-    camera.update(scene);
-    signs.update(scene, name.share() > 0.9);
+    const position = stops.where(scene.moving);
+    camera.update(scene, position, hands.holding);
+    ground.focus(position.at.island);
+    signs.update(scene, position.at.id === 'front' && name.share() > 0.9);
+    ring.update(scene);
 
     const { x, y, radius } = scene.view;
     ball.style.transform = `translate(${x - 500}px, ${y - 500}px) scale(${radius / 500})`;

@@ -23,6 +23,8 @@ const data = JSON.stringify(world).replaceAll('<', '\\u003c');
 <style>
   .planet { display: none; }
   :global(.has-planet) .planet { display: block; }
+  /* The page takes on a little of the colour of the island you're at. */
+  :global(html.has-planet) { background: color-mix(in srgb, var(--tint, transparent) 8%, var(--mist)); transition: background 0.7s; }
 
   .ball { position: fixed; z-index: 0; left: 0; top: 0; width: 1000px; height: 1000px; border-radius: 50%; background: radial-gradient(circle at 38% 26%, var(--ball-lit) 0, var(--ball) 62%, var(--ball-edge) 100%); will-change: transform; }
   canvas { position: fixed; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }

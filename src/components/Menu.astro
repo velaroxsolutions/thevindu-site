@@ -18,6 +18,18 @@ const links = islands().filter((i) => !i.past);
   </div>
 </header>
 
+<script>
+  // On the front page, the planet says which island it's at.
+  const links = document.querySelectorAll<HTMLAnchorElement>('header nav a');
+  document.addEventListener('planet:at', (event) => {
+    const { detail } = event as CustomEvent<string>;
+    links.forEach((link) => {
+      if (link.hash === `#${detail}`) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  });
+</script>
+
 <style>
   header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--mist) 96%, transparent); backdrop-filter: blur(10px); }
   .wrap { display: flex; align-items: center; gap: clamp(18px, 3vw, 38px); min-height: 68px; }

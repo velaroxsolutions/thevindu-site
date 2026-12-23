@@ -1,0 +1,30 @@
+---
+// The side screen of the About island: a line, a few photos and the numbers.
+import { Image } from 'astro:assets';
+import Side from './Side.astro';
+import { photos } from '../photos.ts';
+import { pages, type IslandWords } from '../../check/words.ts';
+
+interface Props { island: IslandWords }
+const { island } = Astro.props;
+const { numbers } = pages().about;
+---
+<Side island={island}>
+  <a class="photos" href="/about#photos" aria-label="My photos" data-landmark="Photos">
+    {photos().slice(0, 4).map(({ src }) => <Image src={src} alt="" width={260} height={260} quality={70} loading="lazy" />)}
+  </a>
+  <dl>
+    <div data-landmark="Chess"><dd>{numbers.chess.number}</dd><dt>{numbers.chess.short}</dt></div>
+    <div><dd>{numbers.photos.number}</dd><dt>{numbers.photos.short}</dt></div>
+  </dl>
+</Side>
+
+<style>
+  .photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .photos img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; transition: scale 0.3s; }
+  .photos:is(:hover, .lit) img { scale: 1.03; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+  dl > div { display: flex; flex-direction: column; }
+  dd { font: 600 1.6rem/1.2 var(--display); color: var(--ink); }
+  dt { font-size: 0.9rem; color: var(--muted); }
+</style>

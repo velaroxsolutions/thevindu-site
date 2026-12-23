@@ -80,6 +80,8 @@ A mistake stops the build with a message like `src/words/islands.yaml, line 34: 
 | `landmarks` | Builds one flag or tree out of dots |
 | `signs` | One sign and one name per island, for the front page |
 | `name` | Spells “thev” once per visit, then becomes the planet |
+| `stops` | Knows which stop the page is at, from how far it’s scrolled |
+| `ring` | Turns the planet into the ring at the end |
 | `camera` | Where the planet sits and which way it faces, for each stop |
 | `hands` | Dragging |
 | `paint` | Sends the dots to the screen |

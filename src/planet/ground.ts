@@ -3,11 +3,11 @@ import type { Island } from '../world/types.ts';
 import { apart, evenly, latOf, lonOf, onBall, type Vec } from './sphere.ts';
 import { colourOf, dotScale, type Dot, type Scene, type Spot } from './scene.ts';
 
-/** How much of an island is above the water, from 0 to 1, for every island. */
-export type Land = { grown: number[] };
-
-export function createGround(islands: Island[], count: number): { dots: Dot[]; land: Land } {
-  const land: Land = { grown: islands.map((i) => (i.past ? 0 : 1)) };
+export function createGround(islands: Island[], count: number) {
+  /** How much of each island is above the water, from 0 to 1. */
+  const grown = islands.map((i) => (i.past ? 0 : 1));
+  /** The island you're at, or -1. The others fade a little. */
+  let focus = -1;
   const middles = islands.map((i) => onBall(i.lon, i.lat));
   const colours = islands.map((i) => colourOf(i.colour));
 
@@ -18,18 +18,18 @@ export function createGround(islands: Island[], count: number): { dots: Dot[]; l
     const water = sea(place), colour = colours[island], glimmer = Math.random() * 6.3;
     return [
       (spot, scene) => {
-        if (out > land.grown[island]) return water(spot, scene);
+        if (out > grown[island]) return water(spot, scene);
         const z = surface(place, spot, scene);
         if (z < 0) return;
         spot.size = (2.6 + z * 1.1 + Math.sin(scene.time * 1.5 + glimmer) * 0.35) * dotScale(scene);
         spot.shade = 0.6;
-        spot.alpha = 0.35 + z * 0.65;
+        spot.alpha = focus < 0 || focus === island ? 0.35 + z * 0.65 : 0.3;
         spot.strength = 0.96;
         [spot.tint[0], spot.tint[1], spot.tint[2]] = colour;
       },
     ];
   });
-  return { dots, land };
+  return { dots, grown, focus: (island: number) => void (focus = island) };
 }
 
 /** Which island a place belongs to, or -1 for the sea. `out` is 0 in the middle of the island and 1 at its beach. */

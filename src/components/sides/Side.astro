@@ -1,0 +1,29 @@
+---
+// The frame of a side screen: the island's name on top and a link at the bottom.
+import type { IslandWords } from '../../check/words.ts';
+
+interface Props { island: IslandWords }
+const { name, line, more } = Astro.props.island;
+---
+<div class="side">
+  <div class="top"><h2>{name}</h2><slot name="top" /></div>
+  {line && <p class="line">{line}</p>}
+  <slot />
+  {more && <a class="more" href={more.page}>{more.words}</a>}
+</div>
+
+<style>
+  .side { width: min(100%, clamp(370px, 35vw, 500px)); display: grid; gap: 20px; padding: clamp(22px, 2.4vw, 34px); background: var(--surface); pointer-events: auto; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; }
+  h2 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); }
+  .line { font: 600 1.25rem/1.4 var(--display); color: var(--ink); }
+  .more { justify-self: start; font-weight: 600; color: var(--ink); }
+
+  /* When one row is lit, the others step back. */
+  .side :global(li) { transition: opacity 0.2s; }
+  .side :global(ul:has(> .lit) > li:not(.lit)) { opacity: 0.45; }
+
+  @media (max-width: 900px) {
+    .side { width: 100%; }
+  }
+</style>
