@@ -1,0 +1,96 @@
+# The résumé, and the short version behind "Skip to the point".
+# This is public: no phone number, and no address beyond the city.
+
+summary: Computer engineering student at the University of Alberta, building with AI tools and learning to build by hand. Currently a junior curriculum developer at the university, working on AI-assisted software for teaching and assessment.
+
+openTo: "Open to Summer 2027 internships: forward deployed, solutions and AI engineering"
+
+short:
+  study: Computer engineering student (Software Option, Co-op), University of Alberta
+  building: Aperis, a dating app where you get to know someone before you see them
+  work: Junior Curriculum Developer, University of Alberta
+  tools: Python, TypeScript, React, FastAPI, Firebase, Claude API
+
+experience:
+  - title: Junior Curriculum Developer (Co-op)
+    when: Sep 2026 to present
+    place: University of Alberta, Department of Mechanical Engineering · Edmonton, AB
+    points:
+      - Develop AI-assisted web tools that help instructors build rubrics, assess students’ reasoning and give written feedback.
+      - Develop an interactive website on how engineering is taught and assessed.
+      - "Built features for the department’s 2026 Open House web app: map routing, the schedule, a searchable FAQ and passport stickers."
+      - Wrote setup and handover guides so the next co-op team can take over the projects.
+  - title: Marketing Intern
+    when: Jun 2025 to Aug 2025
+    place: Overhill Games · Edmonton, AB
+    points:
+      - Built and ran social media campaigns that reached 100K+ views on Instagram.
+      - Launched a crowdfunding campaign that reached 300+ wishlists, and grew the community by 500+ followers across platforms.
+      - Made graphics and short-form video with the development team so the message matched the product.
+
+projects:
+  - title: Aperis
+    when: Apr 2026 to present
+    line: Dating app where you get to know someone before you see them. An iOS version is built, with a new web-first version in research. React Native, FastAPI, Firestore. Built with AI.
+  - title: Cadence
+    when: "2026"
+    line: Free content scheduler for many accounts. React, FastAPI, OAuth, a Tauri desktop build and a background publishing worker. Built with AI.
+  - title: Reflct
+    when: "2026"
+    line: Journal with a memory layer that carries context across entries. React, FastAPI, Claude API. Built with AI.
+  - title: Tic-tac-toe agent
+    when: Jan to Feb 2026
+    line: Custom Gymnasium environment and a MaskablePPO agent, trained through 100,000 timesteps of self-play to a 100% win rate. React on Vercel, FastAPI on Render. Built with AI.
+  - title: Athenyx
+    when: Jul 2025 to Jan 2026
+    line: Study platform with automatic flashcards, calendar-synced to-dos and an AI assistant, plus a BERT model fine-tuned to read course outlines. Next.js, React, Firebase. Built with AI.
+  - title: FEPS
+    when: Jan to Mar 2024
+    line: Two assistive accessories for people with limited hand mobility (first-year engineering design project).
+
+skills:
+  - name: Languages
+    line: Python, JavaScript, HTML/CSS, SQL
+  - name: AI
+    line: Claude API, PyTorch, BERT fine-tuning (NER), scikit-learn, Stable-Baselines3
+  - name: Product
+    line: React Native, Expo, React, Next.js, TypeScript, FastAPI, Firebase, Tauri
+  - name: Tools & design
+    line: Git, EAS, Railway, Vercel, Render, Postman, Figma, Illustrator, Blender
+
+education:
+  - title: University of Alberta
+    when: 2023 to 2028
+    line: BSc Computer Engineering, Software Option, Co-op
+
+awards:
+  - name: President’s International Distinction Scholarship
+    line: University of Alberta · Sep 2023 to present
+  - name: International Admission Scholarship
+    line: University of Alberta · 2023
+  - name: Academic Excellence Awards, Cambridge A/L
+    line: Lyceum International School · 2023
+  - name: "Inter-school Team Chess: runner-up (Division A) and champion (Division B)"
+    line: Sri Lanka · 2019 and 2018
+  - name: Sports Captain
+    line: Lyceum International School · 2022 to 2023
+
+certificates:
+  - name: CS50x
+    line: edX · Feb 2025
+  - name: Machine Learning A-Z
+    line: Udemy · May 2025
+  - name: Complete Full Stack Web Development Bootcamp
+    line: Udemy · Mar 2025
+  - name: "AI Foundations: Thinking Machines"
+    line: LinkedIn Learning · Dec 2024
+  - name: Introduction to Generative AI
+    line: Google Cloud · Dec 2024
+
+languages:
+  - name: Fluent
+    line: English
+  - name: Conversational
+    line: Sinhala
+  - name: Beginner
+    line: French, Hindi

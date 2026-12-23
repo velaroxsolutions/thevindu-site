@@ -24,11 +24,12 @@ The words never know the planet exists, and the planet never has words typed ins
 | `src/words/` | Homepage, pages, projects and threads, as text files | No code | nothing |
 | `src/posts/` | Lessons and research, one file each | One post, one file | nothing |
 | `src/live/` | GitHub year, French streak and the Latest line | If a number fails to load, hide it | nothing |
-| `src/world/` | Turns words and posts into one list of islands and landmarks | No drawing, no web page | `words`, `posts`, `live` |
+| `src/check/` | Reads the words and posts, and stops the build if something is wrong | Every message says which file to fix | `words`, `posts` |
+| `src/world/` | Turns words and posts into one list of islands and landmarks | No drawing, no web page | `check`, `live` |
 | `src/planet/` | Draws the World | No words typed in | `world` |
 | `src/styles/` | Colours, fonts, photos and layout | Colours are named once | nothing |
-| `src/components/` | Parts used on more than one page | Knows nothing about the planet | `words`, `styles` |
-| `src/pages/` | One file per page address | Layout only | `words`, `posts`, `live`, `world`, `planet`, `styles`, `components` |
+| `src/components/` | Parts used on more than one page | Knows nothing about the planet | `check`, `styles` |
+| `src/pages/` | One file per page address | Layout only | `check`, `live`, `world`, `planet`, `styles`, `components` |
 
 `tests/` holds the checks that run on every change: a bug gets a test before it gets a fix. `docs/` holds these docs, which change in the same pull request as the code.
 
@@ -46,6 +47,21 @@ A test reads this table and fails if the code breaks it, so the map and the code
 | Vercel | Hosts the site, and makes a test link for every pull request |
 
 **Known security warnings:** `npm audit` lists five, all from SVGO, an image tool inside Astro. It only runs on the site’s own files during a build, so it never touches a visitor. They go away when Astro updates it.
+
+## The text files
+
+| File in `src/words/` | What’s in it |
+| --- | --- |
+| `site.yaml` | Name, description, email and links |
+| `home.yaml` | The front page and the end |
+| `islands.yaml` | Every island and what stands on it |
+| `threads.yaml` | Which landmarks belong together |
+| `projects.yaml`, `earlier.yaml` | Projects with a page, and small ones without |
+| `pages.yaml` | Headings and lines on the other pages |
+| `resume.yaml` | The résumé and the short version |
+| `drawings.yaml` | The names of the drawings a landmark can use |
+
+A mistake stops the build with a message like `src/words/islands.yaml, line 34: a date is a year or a month, like 2026 or 2026-09`.
 
 ## Inside the planet
 
