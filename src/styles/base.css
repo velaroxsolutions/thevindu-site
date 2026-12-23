@@ -1,0 +1,28 @@
+/* How plain HTML looks before any part adds its own style. */
+@import '@fontsource/unbounded/latin-600.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+@import './tokens.css';
+
+* { box-sizing: border-box; }
+
+html { background: var(--mist); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.0625rem/1.6 var(--body); color: var(--text); }
+
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 4.3vw, 3.75rem); }
+h2 { font-size: clamp(1.75rem, 3.3vw, 2.9rem); }
+h3 { font-size: 1.25rem; }
+
+a { color: inherit; text-underline-offset: 0.22em; }
+a:hover { color: var(--iris); }
+:focus-visible { outline: 2px solid var(--iris); outline-offset: 3px; }
+
+/* The centred column every page sits in. */
+.wrap { max-width: calc(var(--max) + var(--pad) * 2); margin-inline: auto; padding-inline: var(--pad); }
+
+/* Hidden until someone tabs to it with the keyboard. */
+.skip { position: fixed; left: 12px; top: -60px; padding: 10px 16px; background: var(--ink); color: var(--mist); }
+.skip:focus { top: 12px; }

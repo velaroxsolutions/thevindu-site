@@ -1,6 +1,6 @@
 # Decisions
 
-Every big choice, with the reason, so nobody has to guess later. A one-way door is hard to undo, so we slow down for it. A two-way door is easy to change, so we move fast. All agreed on December 22, 2026.
+Every big choice, with the reason, so nobody has to guess later. A one-way door is hard to undo, so we slow down for it. A two-way door is easy to change, so we move fast. Agreed on December 22, 2026, with 19 and 20 added in ticket 1.
 
 | # | Decision | Why | Door |
 | --- | --- | --- | --- |
@@ -22,3 +22,5 @@ Every big choice, with the reason, so nobody has to guess later. A one-way door 
 | 16 | Nothing private goes in the repo | It’s public, and history stays even after a file is deleted | One-way |
 | 17 | The planet can grow | Five islands is the start, not a limit. An island is one entry in a text file, and no code counts on there being five | One-way |
 | 18 | No résumé PDF for now | The résumé is a page on the site | Two-way |
+| 19 | Plain files only, with no Vercel add-on | The site has no server code, so it doesn’t need one. That removes most of the old security warnings, and the site could move to any host | Two-way |
+| 20 | A test enforces the code map | A rule nobody checks gets broken by accident | Two-way |

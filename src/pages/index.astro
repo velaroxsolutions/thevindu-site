@@ -1,9 +1,13 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>thev</title>
-</head>
-<body><h1>Still building.</h1></body>
-</html>
+---
+// The front page. For now, only the headline. Ticket 2 moves these words into a text file.
+import Page from '../components/Page.astro';
+---
+<Page title="thev" description="Planet Thev. Still building.">
+  <div class="wrap front">
+    <h1>Still building.</h1>
+  </div>
+</Page>
+
+<style>
+  .front { min-height: 100svh; display: grid; place-content: center; text-align: center; }
+</style>
