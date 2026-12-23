@@ -1,6 +1,0 @@
-- { id: curriculum, order: 1, when: "2026 — now", title: Junior Curriculum Developer, text: "University of Alberta internship. Making learning more effective — and building the MEC E Open House app.", tag: Internship, lane: study }
-- { id: aperis, order: 2, when: "2026 — now", title: Aperis, text: "A dating app that matches on who you are before what you look like.", tag: Build, lane: build }
-- { id: athenyx, order: 3, when: "2025", title: Athenyx, text: "A study platform for students: flashcards, to-dos, and an AI assistant.", tag: Build, lane: build }
-- { id: overhill, order: 4, when: "Summer 2025", title: Overhill Games, text: "Marketing intern. Campaigns, crowdfunding, and a lot of short-form video.", tag: Co-op, lane: build }
-- { id: ualberta, order: 5, when: "2023 — 2028", title: University of Alberta, text: "Computer Engineering, Software Option, Co-op.", tag: Education, lane: study }
-- { id: sri-lanka, order: 6, when: "Before 2023", title: Sri Lanka, text: "Where I grew up.", tag: Life, lane: life }
