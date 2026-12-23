@@ -1,0 +1,17 @@
+# The words around the planet. What stands on each island is in islands.yaml.
+# If a sentence has ": " in it, or starts with a quote or #, wrap the whole sentence in "double quotes".
+
+headline: Still building.
+who: I’m Thev, a computer engineering student in Edmonton.
+planet: Planet Thev
+hint: Pick an island, or scroll.
+
+timeline:
+  play: Watch it grow
+  now: Now
+  done: Done
+
+end:
+  question: See something differently?
+  button: Tell me
+  creed: Build things worth more than their price.

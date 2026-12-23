@@ -1,28 +1,106 @@
 ---
-// The frame around every page: the head, the styles and the main area.
+// The frame around every page: the head, the menu, the main area, the footer and the short version.
 // A page gives it a title and a description, and puts its content inside.
 import '../styles/base.css';
+import Footer from './Footer.astro';
+import Menu from './Menu.astro';
+import ShortVersion from './ShortVersion.astro';
+import { hide } from './email.ts';
+import { home, site } from '../check/words.ts';
 
 interface Props {
-  title: string;
-  description: string;
+  /** Leave it out on the front page. */
+  title?: string;
+  description?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description = site().description } = Astro.props;
+const { name, email, links } = site();
 const address = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-email={hide(email)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
+    <title>{title ? `${title} · ${name}` : `${name} · ${home().headline}`}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={address} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* Runs before the page shows, so a saved choice never flickers. */}
+    <script is:inline>
+      try {
+        for (const choice of ['theme', 'motion']) {
+          const saved = localStorage.getItem(choice);
+          if (saved) document.documentElement.dataset[choice] = saved;
+        }
+      } catch { /* storage is off */ }
+    </script>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <main id="main"><slot /></main>
+    <Menu><slot name="menu" /></Menu>
+    <main id="main">
+      {title && <p class="wrap back noprint"><a href="/">Back to the planet</a></p>}
+      <slot />
+    </main>
+    <Footer />
+
+    <aside class="noprint" aria-label="Quick links">
+      <a class="hi" data-mail="Hi Thev" href={links[0].page}>Say hi</a>
+      <div class="bar">
+        <a href="/cv" data-short-version>Skip to the point</a>
+        <a data-mail="Hi Thev" href={links[0].page}>Say hi</a>
+      </div>
+    </aside>
+
+    <dialog id="short-version" aria-label="The short version">
+      <ShortVersion />
+      <button type="button" data-close>Back to the site</button>
+    </dialog>
   </body>
 </html>
+
+<script>
+  import { fillEmailLinks } from './email.ts';
+  fillEmailLinks();
+
+  // "Skip to the point" goes to the résumé. With JavaScript, it opens the card right here instead.
+  const card = document.querySelector<HTMLDialogElement>('#short-version')!;
+  document.querySelectorAll('a[data-short-version]').forEach((link) =>
+    link.addEventListener('click', (event) => {
+      const { metaKey, ctrlKey } = event as MouseEvent;
+      if (metaKey || ctrlKey) return;
+      event.preventDefault();
+      card.showModal();
+    }),
+  );
+  card.addEventListener('click', ({ target }) => {
+    if (target === card || (target as Element).closest('[data-close]')) card.close();
+  });
+</script>
+
+<style>
+  main { position: relative; }
+  .back { padding-top: 22px; font-size: 0.95rem; }
+  .back a { color: var(--muted); text-decoration: none; }
+  .back a::before { content: '←'; margin-right: 8px; }
+  .back a:hover { color: var(--ink); }
+
+  .hi { position: fixed; z-index: 9; right: 20px; bottom: 20px; padding: 9px 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink); font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+  .hi:hover { border-color: var(--ink); }
+  .bar { display: none; position: fixed; z-index: 12; inset: auto 0 0; grid-template-columns: 1fr 1fr; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .bar a { display: grid; place-items: center; min-height: 54px; color: var(--ink); font-weight: 600; text-decoration: none; }
+  .bar a + a { border-left: 1px solid var(--hair); }
+
+  dialog { width: min(660px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: clamp(24px, 4vw, 44px); border: 0; background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: color-mix(in srgb, var(--night) 55%, transparent); }
+  dialog button { min-height: 44px; margin-top: 12px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.2em; }
+
+  @media (max-width: 720px) {
+    body { padding-bottom: 60px; }
+    .hi { display: none; }
+    .bar { display: grid; }
+  }
+</style>

@@ -1,0 +1,42 @@
+# The words on every page except the front page.
+
+lessons:
+  title: Lessons
+  line: Things I’ve learned so far, mostly by getting them wrong first.
+
+research:
+  title: Research
+  line: Things I got curious about and looked into.
+  notes: { line: Want my raw reading notes?, words: They’re in my Notion., page: "https://thevindu.notion.site/123956bd27f880e892a3f499d7f12a4e?v=bc61269fcda74ba2886bc90bd09beb3d" }
+
+projects:
+  title: Projects
+  line: Everything here is built under Velarox, the name I make things under. The filled point is what worked. The hollow one is what didn’t.
+  worked: What worked
+  broke: What broke
+  didnt: What didn’t
+  earlier: Earlier projects
+
+about:
+  title: About
+  line: I take apps from idea to launch, then share what worked and what didn’t.
+  intro: I’m Thev. I study computer engineering at the University of Alberta and build things under the name Velarox. I moved from Sri Lanka to Edmonton for university. I’m quiet until you know me.
+  numbers:
+    title: My numbers
+    chess: { number: "1456", line: My FIDE chess rating, short: chess rating, page: https://ratings.fide.com/profile/29900395 }
+    photos: { number: 72.5K+, short: photo views }
+  photos:
+    title: My photos
+    line: Mostly nature, with more than 72,500 views so far. They’re free to use for anything.
+    links:
+      - { words: Get them on Pexels, page: https://www.pexels.com/@thevindu19/ }
+      - { words: Unsplash, page: https://unsplash.com/@thevindu_19 }
+
+# At the end of every post.
+speak:
+  line: Think something here is wrong? I’d like to know.
+  button: Tell me
+
+missing:
+  title: There’s no island here yet.
+  line: This page doesn’t exist, or it moved when I rebuilt the site.

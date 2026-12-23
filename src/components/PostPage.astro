@@ -1,0 +1,48 @@
+---
+// One lesson or one research post.
+import { render } from 'astro:content';
+import Cover from './Cover.astro';
+import Page from './Page.astro';
+import { colourOf, month, opening, slug } from './words.ts';
+import type { Kind, Post } from '../check/posts.ts';
+import { pages, site } from '../check/words.ts';
+
+interface Props { kind: Kind; post: Post; next?: Post }
+const { kind, post, next } = Astro.props;
+const { title, date, tags } = post.data;
+const { Content } = await render(post);
+const { [kind]: list, speak } = pages();
+---
+<Page title={title} description={opening(post.body, 160)}>
+  <article class="wrap">
+    <Cover id={post.id} colour={colourOf(kind)} />
+    <header>
+      <p class="meta"><a href={`/${kind}`}>{list.title}</a> {month(date)} {tags.map((t) => <a href={`/${kind}#${slug(t)}`}>#{t}</a>)}</p>
+      <h1>{title}</h1>
+    </header>
+    <div class="words"><Content /></div>
+    <footer>
+      <p>{speak.line}</p>
+      <a class="button quiet" data-mail={`About: ${title}`} href={site().links[0].page}>{speak.button}</a>
+    </footer>
+    {next && <a class="next" href={`/${kind}/${next.id}`}><span>Next</span><b>{next.data.title}</b></a>}
+  </article>
+</Page>
+
+<style>
+  article { --height: clamp(150px, 24vw, 230px); max-width: calc(720px + var(--pad) * 2); padding-block: 36px 90px; }
+  header { display: grid; gap: 14px; margin: 34px 0 30px; }
+  .meta a { margin: 0 4px 0 0; }
+  h1 { font-size: clamp(1.9rem, 4vw, 3rem); }
+
+  .words { font-size: 1.15rem; line-height: 1.7; }
+  .words > :global(* + *) { margin-top: 1.1em; }
+  .words :global(:is(ul, ol)) { display: grid; gap: 0.8em; padding-left: 1.3em; }
+  .words :global(ul) { list-style: disc; }
+  .words :global(ol) { list-style: decimal; }
+  .words :global(h2) { margin-top: 1.8em; font-size: 1.4rem; }
+  .words :global(img) { max-width: 100%; height: auto; }
+
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 30px; margin-top: 50px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .next { margin-top: 34px; }
+</style>
