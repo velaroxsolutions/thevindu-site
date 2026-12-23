@@ -12,7 +12,7 @@ export const getStaticPaths = () =>
 const { project, next } = Astro.props;
 const words = pages().projects;
 ---
-<Page title={project.title} description={project.line}>
+<Page title={project.title} description={project.line} card={project.id}>
   <article class="wrap">
     <header class="lead">
       <p class="meta"><a href="/projects">{words.title}</a></p>

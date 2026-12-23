@@ -13,7 +13,7 @@ const { title, date, tags } = post.data;
 const { Content } = await render(post);
 const { [kind]: list, speak } = pages();
 ---
-<Page title={title} description={opening(post.body, 160)}>
+<Page title={title} description={opening(post.body, 160)} card={post.id}>
   <article class="wrap">
     <Cover id={post.id} colour={colourOf(kind)} />
     <header>

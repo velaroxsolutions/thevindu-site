@@ -1,12 +1,9 @@
 // Words have to be easy to read in light and dark. 4.5 to 1 is the accessibility standard (WCAG AA).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { colours } from '../src/styles/read.ts';
 
-const css = readFileSync('src/styles/tokens.css', 'utf8');
-const colours = Object.fromEntries(
-  [...css.matchAll(/--(\w+): light-dark\((#\w{6}), (#\w{6})\)/g)].map(([, name, light, dark]) => [name, { light, dark }]),
-);
+const all = colours();
 
 /** How bright a colour looks, from 0 (black) to 1 (white). */
 const brightness = (hex: string) => {
@@ -24,7 +21,7 @@ for (const theme of ['light', 'dark'] as const) {
   for (const words of ['ink', 'text', 'muted', 'iris']) {
     for (const behind of ['mist', 'surface']) {
       test(`${words} on ${behind} is readable in ${theme}`, () => {
-        const ratio = contrast(colours[words][theme], colours[behind][theme]);
+        const ratio = contrast(all[words][theme], all[behind][theme]);
         assert.ok(ratio >= 4.5, `only ${ratio.toFixed(2)} to 1`);
       });
     }

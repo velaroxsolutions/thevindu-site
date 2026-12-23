@@ -44,6 +44,7 @@ A test reads this table and fails if the code breaks it, so the map and the code
 | TypeScript | Catches mistakes in the code before it runs |
 | Node’s own test runner | Runs the tests. Nothing extra to install |
 | Fontsource | Keeps the fonts on the site, so nothing loads from Google |
+| resvg | Draws the picture people see when a page is shared |
 | GitHub Actions | Runs the checks on every pull request |
 | Vercel | Hosts the site, and makes a test link for every pull request |
 
@@ -107,6 +108,10 @@ The planet finds free space for a new island. If there isn’t enough, the build
 5. Thev merges.
 
 If something breaks after that, Vercel can put the previous version back.
+
+## Old addresses
+
+Earlier versions of the site had other addresses, and people may have saved them. `tests/old-addresses.txt` lists them all, and `vercel.json` says where each one leads now. A test follows every one.
 
 ## Rules every part follows
 

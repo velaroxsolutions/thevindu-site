@@ -12,11 +12,14 @@ interface Props {
   /** Leave it out on the front page. */
   title?: string;
   description?: string;
+  /** Which picture shows when the page is shared: the id of a post or a project. */
+  card?: string;
 }
 
-const { title, description = site().description } = Astro.props;
+const { title, description = site().description, card = 'home' } = Astro.props;
 const { name, email, links } = site();
-const address = new URL(Astro.url.pathname, Astro.site);
+const address = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site);
+const shared = { title: title ?? home().headline, description, url: address, image: new URL(`/cards/${card}.png`, Astro.site), site_name: name };
 ---
 <!doctype html>
 <html lang="en" data-email={hide(email)}>
@@ -27,6 +30,10 @@ const address = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={address} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={name} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {Object.entries(shared).map(([key, value]) => <meta property={`og:${key}`} content={value} />)}
+    <meta name="twitter:card" content="summary_large_image" />
     {/* Runs before the page shows, so a saved choice never flickers. */}
     <script is:inline>
       try {
