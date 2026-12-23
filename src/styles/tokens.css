@@ -1,0 +1,24 @@
+/* Every colour, font and size the site uses. Nothing else names a colour.
+   light-dark(a, b) means: a in light, b in dark. Island colours live with the islands, in words. */
+:root {
+  color-scheme: light dark;
+
+  --mist: light-dark(#F5F5F8, #0C0D16);    /* the page */
+  --surface: light-dark(#FFFFFF, #171927); /* panels on the page */
+  --ink: light-dark(#0C0D16, #F5F5F8);     /* headings */
+  --text: light-dark(#3A3C4A, #C9CAD6);    /* paragraphs */
+  --muted: light-dark(#585A6B, #A0A2B6);   /* small notes */
+  --hair: light-dark(#E3E4EC, #282B40);    /* thin lines */
+  --iris: light-dark(#6A4DFF, #8F79FF);    /* the one accent */
+
+  --display: 'Unbounded', 'Arial Black', sans-serif;
+  --body: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --pad: clamp(20px, 5vw, 80px);
+  --max: 1280px;
+}
+
+/* Set when a visitor picks a theme. Without it, the site follows their device. */
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
