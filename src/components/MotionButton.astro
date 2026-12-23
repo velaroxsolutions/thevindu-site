@@ -1,0 +1,35 @@
+---
+// Pauses and plays everything that moves. Motion is on until someone pauses it.
+interface Props { words?: string }
+const { words } = Astro.props;
+---
+<button class="motion" type="button" aria-pressed="true" aria-label="Motion" title="Motion">
+  <svg viewBox="0 0 12 12" aria-hidden="true">
+    <path class="pause" d="M2.5 1.5h2.4v9H2.5zM7.1 1.5h2.4v9H7.1z" />
+    <path class="play" d="M2.5 1v10L11 6z" />
+  </svg>
+  {words}
+</button>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.motion');
+  const update = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(root.dataset.motion !== 'off')));
+
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      root.dataset.motion = root.dataset.motion === 'off' ? 'on' : 'off';
+      try { localStorage.setItem('motion', root.dataset.motion); } catch { /* storage is off */ }
+      update();
+      document.dispatchEvent(new Event('motion'));
+    }),
+  );
+  update();
+</script>
+
+<style>
+  .motion { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; }
+  svg { width: 13px; fill: var(--ink); }
+  .motion[aria-pressed='true'] .play, .motion[aria-pressed='false'] .pause { display: none; }
+  @media (scripting: none) { .motion { display: none; } }
+</style>

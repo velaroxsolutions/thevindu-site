@@ -1,0 +1,14 @@
+# The arcs between landmarks that belong together. Use the names written under the landmarks.
+
+says: connects to
+pairs:
+  - [Aperis, Posting more]
+  - [Aperis, Aperis for the web]
+  - [Posting more, Making content]
+  - [Viral videos, Making content]
+  - [Cadence, Making content]
+  - [Shipping with AI, Building by hand]
+  - [Understand first, Building by hand]
+  - [UAlberta, Curriculum developer]
+  - [UAlberta, One class]
+  - [Flow state, Two questions]

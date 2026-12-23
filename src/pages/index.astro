@@ -1,13 +1,63 @@
 ---
-// The front page. For now, only the headline. Ticket 2 moves these words into a text file.
+// The front page: the planet with the headline over it, then every island.
+// Everything here can be read without the planet.
+import MotionButton from '../components/MotionButton.astro';
 import Page from '../components/Page.astro';
+import Planet from '../planet/Planet.astro';
+import { home, islands } from '../check/words.ts';
+import { world } from '../world/index.ts';
+
+const words = home();
+const about = new Map(islands().map((i) => [i.id, i]));
+const { islands: all } = await world();
 ---
-<Page title="thev" description="Planet Thev. Still building.">
-  <div class="wrap front">
-    <h1>Still building.</h1>
+<Page>
+  <Planet name={words.planet} />
+
+  <section class="front" id="start">
+    <div class="wrap">
+      <div class="say">
+        <h1>{words.headline}</h1>
+        <p>{words.who}</p>
+      </div>
+      <div class="tools"><MotionButton /></div>
+    </div>
+  </section>
+
+  <div class="wrap islands">
+    {all.filter((island) => !island.past).map(({ id, name, landmarks }) => {
+      const { line, more } = about.get(id)!;
+      return (
+        <section id={id}>
+          <h2>{name}</h2>
+          {line && <p>{line}</p>}
+          <ul>{landmarks.map((l) => <li><a href={l.page}>{l.title}</a> {l.line}</li>)}</ul>
+          {more && <a href={more.page}>{more.words}</a>}
+        </section>
+      );
+    })}
   </div>
 </Page>
 
 <style>
-  .front { min-height: 100svh; display: grid; place-content: center; text-align: center; }
+  /* The words let the mouse through, so the planet can be dragged behind them. */
+  .front, .islands { position: relative; z-index: 3; pointer-events: none; }
+  :is(.front, .islands) :global(:is(a, button)) { pointer-events: auto; }
+
+  .front { margin-top: -68px; }
+  .front .wrap { position: relative; min-height: 100svh; }
+  .say { position: absolute; left: var(--pad); bottom: 44px; display: grid; gap: 14px; }
+  h1 { max-width: 6em; font-size: clamp(2.7rem, 5.6vw, 5.4rem); font-weight: 900; line-height: 0.98; }
+  .say p { max-width: 17em; font-size: 1.1rem; }
+  .tools { position: absolute; left: 10%; right: 0; bottom: 14px; display: grid; justify-items: center; }
+
+  .islands section { margin-top: 48px; }
+
+  @media (max-width: 900px) {
+    .front { margin-top: -98px; }
+    .say { right: var(--pad); bottom: 126px; gap: 10px; }
+    h1 { max-width: none; font-size: clamp(1.9rem, 10vw, 4rem); white-space: nowrap; }
+    .say p { max-width: none; font-size: 1rem; }
+    .tools { left: auto; right: var(--pad); bottom: 66px; }
+  }
 </style>
