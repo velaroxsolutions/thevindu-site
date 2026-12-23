@@ -19,18 +19,33 @@ The words never know the planet exists, and the planet never has words typed ins
 
 ## Where everything lives
 
-| Folder | What it holds | Its one rule |
-| --- | --- | --- |
-| `src/words/` | Homepage, pages, projects and threads, as text files | No code |
-| `src/posts/` | Lessons and research, one file each | One post, one file |
-| `src/world/` | Turns words and posts into one list of islands and landmarks | No drawing, no web page |
-| `src/planet/` | Draws the World | No words typed in |
-| `src/pages/` | One file per page address | Layout only |
-| `src/components/` | Parts used on more than one page | Knows nothing about the planet |
-| `src/live/` | GitHub year, French streak and the Latest line | If a number fails to load, hide it |
-| `src/styles/` | Colours, fonts, photos and layout | Colours are named once |
-| `tests/` | The checks that run on every change | A bug gets a test before it gets a fix |
-| `docs/` | These docs | Changed in the same pull request as the code |
+| Folder | What it holds | Its one rule | May use |
+| --- | --- | --- | --- |
+| `src/words/` | Homepage, pages, projects and threads, as text files | No code | nothing |
+| `src/posts/` | Lessons and research, one file each | One post, one file | nothing |
+| `src/live/` | GitHub year, French streak and the Latest line | If a number fails to load, hide it | nothing |
+| `src/world/` | Turns words and posts into one list of islands and landmarks | No drawing, no web page | `words`, `posts`, `live` |
+| `src/planet/` | Draws the World | No words typed in | `world` |
+| `src/styles/` | Colours, fonts, photos and layout | Colours are named once | nothing |
+| `src/components/` | Parts used on more than one page | Knows nothing about the planet | `words`, `styles` |
+| `src/pages/` | One file per page address | Layout only | `words`, `posts`, `live`, `world`, `planet`, `styles`, `components` |
+
+`tests/` holds the checks that run on every change: a bug gets a test before it gets a fix. `docs/` holds these docs, which change in the same pull request as the code.
+
+A test reads this table and fails if the code breaks it, so the map and the code can’t drift apart. A folder shows up in the repo once a ticket needs it.
+
+## What it’s built with
+
+| Tool | What it’s for |
+| --- | --- |
+| Astro | Turns the files into plain web pages |
+| TypeScript | Catches mistakes in the code before it runs |
+| Node’s own test runner | Runs the tests. Nothing extra to install |
+| Fontsource | Keeps the fonts on the site, so nothing loads from Google |
+| GitHub Actions | Runs the checks on every pull request |
+| Vercel | Hosts the site, and makes a test link for every pull request |
+
+**Known security warnings:** `npm audit` lists five, all from SVGO, an image tool inside Astro. It only runs on the site’s own files during a build, so it never touches a visitor. They go away when Astro updates it.
 
 ## Inside the planet
 

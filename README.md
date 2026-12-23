@@ -4,8 +4,8 @@ My personal site, being rebuilt from scratch. One planet, with everything I do s
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321
-npm run build    # the finished site, in dist/
+npm run dev      # http://localhost:4321, updates as you type
+npm run verify   # every check: types, build and tests
 ```
 
 Start with the [docs](docs/README.md). Earlier versions are on `archive/old-site` and `archive/prototype`.
