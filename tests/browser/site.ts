@@ -61,3 +61,26 @@ export async function picture(page: Page) {
   const shot = await page.screenshot({ clip: { x: x - side / 2, y: y - side / 2, width: side, height: side } });
   return shot.toString('base64');
 }
+
+/** Things that cover each other, as "this over that". Words inside an element count, not its empty space. */
+export const overlaps = (page: Page, selectors: string[]) =>
+  page.evaluate((selectors) => {
+    const boxes = selectors
+      .flatMap((s) => [...document.querySelectorAll<HTMLElement>(s)])
+      .filter((e) => getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0')
+      .map((e) => {
+        const words = document.createRange();
+        words.selectNodeContents(e);
+        const { left, right, top, bottom } = (getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)' ? words : e).getBoundingClientRect();
+        return { name: e.innerText.trim().slice(0, 30), left, right, top, bottom };
+      });
+    const found: string[] = [];
+    boxes.forEach((a, i) =>
+      boxes.slice(i + 1).forEach((b) => {
+        const across = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const down = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (across > 1 && down > 1) found.push(`${a.name} over ${b.name}`);
+      }),
+    );
+    return found;
+  }, selectors);

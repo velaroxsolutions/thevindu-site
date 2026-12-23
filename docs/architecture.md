@@ -76,6 +76,10 @@ A mistake stops the build with a message like `src/words/islands.yaml, line 34: 
 | `scene` | What every part shares: where the planet is, and how a dot is described |
 | `sphere` | The maths that turns a place on the planet into a spot on the screen |
 | `ground` | The dots that make the sea and the islands |
+| `drawings` | The rook, the hammer and every other small picture |
+| `landmarks` | Builds one flag or tree out of dots |
+| `signs` | One sign and one name per island, for the front page |
+| `name` | Spells “thev” once per visit, then becomes the planet |
 | `camera` | Where the planet sits and which way it faces, for each stop |
 | `hands` | Dragging |
 | `paint` | Sends the dots to the screen |

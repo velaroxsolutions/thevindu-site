@@ -9,10 +9,11 @@ import { world } from '../world/index.ts';
 
 const words = home();
 const about = new Map(islands().map((i) => [i.id, i]));
-const { islands: all } = await world();
+const everything = await world();
+const present = everything.islands.filter((island) => !island.past);
 ---
 <Page>
-  <Planet name={words.planet} />
+  <Planet name={words.planet} world={everything} />
 
   <section class="front" id="start">
     <div class="wrap">
@@ -25,7 +26,7 @@ const { islands: all } = await world();
   </section>
 
   <div class="wrap islands">
-    {all.filter((island) => !island.past).map(({ id, name, landmarks }) => {
+    {present.map(({ id, name, landmarks }) => {
       const { line, more } = about.get(id)!;
       return (
         <section id={id}>

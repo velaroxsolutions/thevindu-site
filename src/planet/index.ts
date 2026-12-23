@@ -1,19 +1,25 @@
 // Starts the planet, and draws a new picture for every frame.
+import type { World } from '../world/types.ts';
 import { createCamera } from './camera.ts';
 import { createGround } from './ground.ts';
 import { createHands } from './hands.ts';
+import { spellName } from './name.ts';
 import { createPainter } from './paint.ts';
 import { Scene } from './scene.ts';
+import { createSigns } from './signs.ts';
 
-export function startPlanet(root: HTMLElement) {
+export function startPlanet(root: HTMLElement, world: World) {
   const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(name)!;
+  const headline = document.querySelector<HTMLElement>('.front h1')!;
   const scene = new Scene();
-  const dots = createGround(innerWidth < 760 ? 1500 : 2300);
-  const paint = createPainter(find<HTMLCanvasElement>('canvas'), dots);
+  const ground = createGround(world.islands, innerWidth < 760 ? 1500 : 2300);
+  const signs = createSigns(find('.hands'), world.islands, headline);
+  const name = spellName([...ground.dots, ...signs.dots], 'thev');
+  const paint = createPainter(find<HTMLCanvasElement>('canvas'), name.dots);
   if (!paint) return; // no graphics: the page reads fine without the planet
 
   const ball = find('.ball');
-  const camera = createCamera(document.querySelector<HTMLElement>('.front h1')!);
+  const camera = createCamera(headline);
   const hands = createHands(find('.hands'), {
     radius: () => scene.view.radius,
     onTurn: (across, down) => {
@@ -30,13 +36,15 @@ export function startPlanet(root: HTMLElement) {
     scene.next(seconds);
 
     if (!hands.holding) {
-      camera.spin(scene, hands.speed);
+      camera.spin(scene, hands.speed, signs.pointedAt);
       hands.speed *= 1 - scene.ease(3);
     }
     camera.update(scene);
+    signs.update(scene, name.share() > 0.9);
 
     const { x, y, radius } = scene.view;
     ball.style.transform = `translate(${x - 500}px, ${y - 500}px) scale(${radius / 500})`;
+    ball.style.opacity = String(name.share());
     paint(scene, seconds);
     if (scene.moving && !document.hidden) wake();
   };

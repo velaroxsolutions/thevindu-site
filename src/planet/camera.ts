@@ -28,9 +28,9 @@ export function createCamera(headline: HTMLElement) {
       front.lon += across;
       front.lean = clamp(front.lean - down, -0.9, 1);
     },
-    /** Lets it spin by itself, at its own speed or at the speed it was thrown. */
-    spin(scene: Scene, thrown: number) {
-      front.lon += (thrown - SPIN) * scene.seconds;
+    /** Lets it spin by itself, at its own speed or at the speed it was thrown. `hold` keeps it still. */
+    spin(scene: Scene, thrown: number, hold: boolean) {
+      front.lon += (thrown - (hold ? 0 : SPIN)) * scene.seconds;
     },
     update(scene: Scene) {
       scene.setView(frontView(scene));

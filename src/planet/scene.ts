@@ -6,6 +6,9 @@ export type View = Turn & { x: number; y: number; radius: number };
 
 export type Colour = [red: number, green: number, blue: number];
 
+/** From the way a colour is written in words to three numbers. */
+export const colourOf = (hex: string): Colour => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Colour;
+
 /** One dot on the screen. A dot nobody can see keeps `alpha` at 0. */
 export type Spot = {
   x: number;
