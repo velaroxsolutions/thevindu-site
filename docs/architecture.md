@@ -24,11 +24,13 @@ The words never know the planet exists, and the planet never has words typed ins
 | `src/words/` | Homepage, pages, projects and threads, as text files | No code | nothing |
 | `src/posts/` | Lessons and research, one file each | One post, one file | nothing |
 | `src/live/` | GitHub year, French streak and the Latest line | If a number fails to load, hide it | nothing |
-| `src/world/` | Turns words and posts into one list of islands and landmarks | No drawing, no web page | `words`, `posts`, `live` |
+| `src/check/` | Reads the words and posts, and stops the build if something is wrong | Every message says which file to fix | `words`, `posts` |
+| `src/world/` | Turns words and posts into one list of islands and landmarks | No drawing, no web page | `check`, `live` |
 | `src/planet/` | Draws the World | No words typed in | `world` |
-| `src/styles/` | Colours, fonts, photos and layout | Colours are named once | nothing |
-| `src/components/` | Parts used on more than one page | Knows nothing about the planet | `words`, `styles` |
-| `src/pages/` | One file per page address | Layout only | `words`, `posts`, `live`, `world`, `planet`, `styles`, `components` |
+| `src/styles/` | Colours, fonts and layout used everywhere | Colours are named once | nothing |
+| `src/photos/` | My photos, already made small | A line in `photos.yaml` for each | nothing |
+| `src/components/` | Parts used on more than one page | Knows nothing about the planet | `check`, `styles`, `photos` |
+| `src/pages/` | One file per page address | Layout only | `check`, `live`, `world`, `planet`, `styles`, `components` |
 
 `tests/` holds the checks that run on every change: a bug gets a test before it gets a fix. `docs/` holds these docs, which change in the same pull request as the code.
 
@@ -42,29 +44,56 @@ A test reads this table and fails if the code breaks it, so the map and the code
 | TypeScript | Catches mistakes in the code before it runs |
 | Node’s own test runner | Runs the tests. Nothing extra to install |
 | Fontsource | Keeps the fonts on the site, so nothing loads from Google |
+| resvg | Draws the picture people see when a page is shared |
+| Playwright | Opens the finished site in a real browser and tries it, on five screen sizes |
 | GitHub Actions | Runs the checks on every pull request |
 | Vercel | Hosts the site, and makes a test link for every pull request |
 
 **Known security warnings:** `npm audit` lists five, all from SVGO, an image tool inside Astro. It only runs on the site’s own files during a build, so it never touches a visitor. They go away when Astro updates it.
 
+## The text files
+
+| File in `src/words/` | What’s in it |
+| --- | --- |
+| `site.yaml` | Name, description, email and links |
+| `home.yaml` | The front page and the end |
+| `islands.yaml` | Every island and what stands on it |
+| `threads.yaml` | Which landmarks belong together |
+| `projects.yaml`, `earlier.yaml` | Projects with a page, and small ones without |
+| `pages.yaml` | Headings and lines on the other pages |
+| `photos.yaml` | The photos, and what’s in each one |
+| `resume.yaml` | The résumé and the short version |
+| `drawings.yaml` | The names of the drawings a landmark can use |
+
+A mistake stops the build with a message like `src/words/islands.yaml, line 34: a date is a year or a month, like 2026 or 2026-09`.
+
 ## Inside the planet
 
 | File | Its job, in one line |
 | --- | --- |
+| `Planet.astro` | Its place on the page |
+| `index` | Starts it all and runs each frame |
+| `scene` | What every part shares: where the planet is, and how a dot is described |
 | `sphere` | The maths that turns a place on the planet into a spot on the screen |
-| `plots` | Decides where each landmark stands, so none overlap |
 | `ground` | The dots that make the sea and the islands |
 | `drawings` | The rook, the hammer and every other small picture |
-| `landmarks` | Builds flags, trees and signs out of dots |
-| `threads` | The arcs between related things |
-| `timeline` | What exists on each date |
+| `landmarks` | Builds one flag or tree out of dots |
+| `plots` | Decides where each landmark stands, so none overlap |
+| `standing` | Shows the landmarks and their names, and lights up the matching row |
+| `crane` | The turning crane on Now |
+| `signs` | One sign and one name per island, for the front page |
+| `name` | Spells “thev” once per visit, then becomes the planet |
+| `stops` | Knows which stop the page is at, from how far it’s scrolled |
+| `ring` | Turns the planet into the ring at the end |
 | `camera` | Where the planet sits and which way it faces, for each stop |
-| `labels` | Names under landmarks and islands |
-| `hands` | Dragging, pointing and tapping |
+| `hands` | Dragging |
+| `return` | Puts you back where you were on the planet |
+| `search`, `Search.astro` | Finds landmarks, and the box you type in |
 | `paint` | Sends the dots to the screen |
-| `index` | Starts it all and runs each frame |
 
-`sphere`, `plots` and `timeline` are pure maths: same input, same answer, nothing on screen. That makes them the easiest to test and to understand first.
+**The main idea:** a dot is a small rule. Given the scene right now, it says where it is and how it looks. The ground, the flags and the threads are all lists of dots, and `paint` draws them without knowing which is which. So a new kind of thing on the planet never means touching the drawing code.
+
+`sphere`, `plots` and `search` are pure: same input, same answer, nothing on screen. That makes them the easiest to test and to understand first.
 
 ## Adding to the planet
 
@@ -89,6 +118,10 @@ The planet finds free space for a new island. If there isn’t enough, the build
 5. Thev merges.
 
 If something breaks after that, Vercel can put the previous version back.
+
+## Old addresses
+
+Earlier versions of the site had other addresses, and people may have saved them. `tests/old-addresses.txt` lists them all, and `vercel.json` says where each one leads now. A test follows every one.
 
 ## Rules every part follows
 
