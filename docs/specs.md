@@ -70,6 +70,7 @@ What each part must do before it counts as done. The prototype shows how it look
 
 ## Every page
 
+- The accessibility checker finds nothing, on a phone and a laptop
 - Works with a keyboard and a screen reader, in light and dark
 - First content shows in under 2 seconds on Lighthouse’s phone test
 - Has no dead links

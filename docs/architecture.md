@@ -45,6 +45,7 @@ A test reads this table and fails if the code breaks it, so the map and the code
 | Node’s own test runner | Runs the tests. Nothing extra to install |
 | Fontsource | Keeps the fonts on the site, so nothing loads from Google |
 | resvg | Draws the picture people see when a page is shared |
+| axe | Checks that everyone can use the pages |
 | Playwright | Opens the finished site in a real browser and tries it, on five screen sizes |
 | GitHub Actions | Runs the checks on every pull request |
 | Vercel | Hosts the site, and makes a test link for every pull request |

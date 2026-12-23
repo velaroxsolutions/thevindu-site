@@ -1,6 +1,6 @@
 # Planet Thev
 
-My personal site, being rebuilt from scratch. One planet, with everything I do standing on it.
+My personal site. One planet, with everything I do standing on it.
 
 ```bash
 npm install
