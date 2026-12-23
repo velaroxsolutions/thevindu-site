@@ -1,0 +1,50 @@
+---
+// The picture on top of a post, made of points. Each post gets its own, worked out from its id.
+interface Props { id: string; colour: string }
+const { id, colour } = Astro.props;
+
+// The same id always gives the same number, so a cover never changes.
+let seed = 7;
+for (const letter of id) seed = (seed * 31 + letter.charCodeAt(0)) >>> 0;
+const a = ((seed >> 4) % 100) / 100;
+const b = ((seed >> 9) % 100) / 100;
+
+type Point = { x: number; y: number; r: number; hollow: boolean };
+const many = (n: number, make: (i: number) => Point) => Array.from({ length: n }, (_, i) => make(i));
+
+const waves = () =>
+  many(150, (i) => {
+    const x = Math.floor(i / 5), y = i % 5;
+    const lift = Math.sin(x * (0.2 + a * 0.2) + y * (0.5 + b)) * 17;
+    return { x: 12 + x * 13.4, y: 34 + y * 20 + lift, r: 2.4 + y * 0.55, hollow: (x + y * 3) % 7 === 0 };
+  });
+const rings = () =>
+  [1, 2, 3, 4, 5, 6, 7, 8].flatMap((k) =>
+    many(k * 6, (i) => {
+      const turn = (i / (k * 6)) * Math.PI * 2 + k * a;
+      return { x: 200 + Math.cos(turn) * k * (13 + b * 5), y: 75 + Math.sin(turn) * k * 8.4, r: 3.1, hollow: k % 3 === seed % 3 };
+    }),
+  );
+const bars = () =>
+  many(192, (i) => {
+    const x = Math.floor(i / 8), y = i % 8;
+    const height = 1 + Math.floor(Math.abs(Math.sin(x * (0.35 + a * 0.4) + b * 6)) * 7);
+    return { x: 22 + x * 15.5, y: 132 - y * 16, r: 3.6, hollow: y >= height };
+  });
+const seeds = () =>
+  many(170, (i) => {
+    const out = Math.sqrt(i / 170), turn = i * 2.39996;
+    return { x: 200 + Math.cos(turn) * out * 190, y: 75 + Math.sin(turn) * out * 66, r: 2 + (1 - out) * 3, hollow: Math.cos(turn + a * 6) < -0.35 };
+  });
+
+const points = [waves, rings, bars, seeds][seed % 4]();
+---
+<svg viewBox="0 0 400 150" aria-hidden="true" preserveAspectRatio="xMidYMid slice" style={`--colour: ${colour}`}>
+  {points.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.r.toFixed(1)} class:list={{ hollow: p.hollow }} />)}
+</svg>
+
+<style>
+  svg { display: block; width: 100%; height: var(--height, 150px); background: color-mix(in srgb, var(--colour) 13%, var(--surface)); }
+  circle { fill: var(--colour); }
+  .hollow { fill: none; stroke: var(--colour); stroke-width: 1.3; }
+</style>

@@ -1,0 +1,68 @@
+---
+// Every lesson or every research post, with topics on top that filter the list.
+import Cover from './Cover.astro';
+import { colourOf, month, opening, slug } from './words.ts';
+import type { Kind, Post } from '../check/posts.ts';
+
+interface Props { kind: Kind; posts: Post[] }
+const { kind, posts } = Astro.props;
+const topics = [...new Set(posts.flatMap((p) => p.data.tags))].sort((a, b) => a.localeCompare(b));
+---
+<div class="topics" role="group" aria-label="Topics">
+  <button type="button" data-topic="" aria-pressed="true">All</button>
+  {topics.map((t) => <button type="button" data-topic={slug(t)} aria-pressed="false">#{t}</button>)}
+</div>
+<ul class="posts">
+  {posts.map(({ id, body, data }) => (
+    <li data-topics={data.tags.map(slug).join(' ')}>
+      <a href={`/${kind}/${id}`}>
+        <Cover id={id} colour={colourOf(kind)} />
+        <div>
+          <h2>{data.title}</h2>
+          <p>{opening(body)}</p>
+          <span class="meta">{month(data.date)} {data.tags.map((t) => <em>#{t}</em>)}</span>
+        </div>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.topics button')];
+  const posts = document.querySelectorAll<HTMLElement>('.posts > li');
+
+  const pick = (topic: string) => {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.topic === topic)));
+    posts.forEach((p) => (p.hidden = Boolean(topic) && !p.dataset.topics!.split(' ').includes(topic)));
+  };
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      pick(b.dataset.topic!);
+      history.replaceState(null, '', b.dataset.topic ? `#${b.dataset.topic}` : location.pathname);
+    }),
+  );
+
+  // A link like /lessons#focus opens with that topic picked.
+  const fromAddress = () => {
+    const topic = decodeURIComponent(location.hash.slice(1));
+    if (buttons.some((b) => b.dataset.topic === topic)) pick(topic);
+  };
+  addEventListener('hashchange', fromAddress);
+  fromAddress();
+</script>
+
+<style>
+  .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .topics button { min-height: 40px; padding: 0 15px; border: 1px solid var(--line); border-radius: 99px; background: none; font-size: 0.92rem; }
+  .topics button:hover { border-color: var(--ink); }
+  .topics [aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--mist); }
+  @media (scripting: none) { .topics { display: none; } }
+
+  .posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 20px; padding-bottom: 50px; }
+  .posts a { height: 100%; display: flex; flex-direction: column; background: var(--surface); text-decoration: none; transition: translate 0.25s; }
+  .posts a:hover { translate: 0 -5px; }
+  .posts div { flex: 1; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: 20px 22px 22px; }
+  h2 { font-size: 1.15rem; line-height: 1.35; }
+  p { font-size: 1rem; }
+  em { margin-left: 8px; font-style: normal; }
+</style>

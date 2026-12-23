@@ -1,0 +1,21 @@
+# Who I am, and where to find me. Every page uses this.
+# Change the text after the colon, and keep the name before it.
+
+name: thev
+fullName: Thevindu Nagasinghe
+address: https://thevindu.velarox.app
+location: Edmonton, AB
+description: I build apps, and share what I learn along the way.
+email: thevindu.edu+site@gmail.com
+
+# Where the live numbers come from.
+accounts: { github: thevindun, duolingo: asphaultskyliner }
+
+# The links at the bottom of every page, in this order.
+links:
+  - { name: LinkedIn, page: https://www.linkedin.com/in/thevindu-nagasinghe-9ba2a4342 }
+  - { name: GitHub, page: https://github.com/thevindun }
+  - { name: Instagram, page: https://www.instagram.com/thev_build }
+  - { name: YouTube, page: https://www.youtube.com/@thev_build }
+  - { name: TikTok, page: https://www.tiktok.com/@thev_build }
+  - { name: X, page: https://x.com/thev_build }
