@@ -1,0 +1,59 @@
+---
+// One dot for every day in a row, growing outward like a sunflower. The last week is in colour.
+interface Props { days: number }
+const { days } = Astro.props;
+---
+<canvas class="french" data-days={days} aria-hidden="true"></canvas>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('.french');
+  if (canvas) {
+    const GOLDEN = 2.39996;
+    const days = Number(canvas.dataset.days), pen = canvas.getContext('2d')!;
+    const paused = () => document.documentElement.dataset.motion === 'off';
+    const mouse = { x: -999, y: -999 };
+    let size = 0, start = 0, waiting = 0, onScreen = false;
+
+    const draw = (now: number) => {
+      waiting = 0;
+      start ||= now;
+      const grown = paused() ? 1 : Math.min(1, (now - start) / 700);
+      const shown = days * (1 - (1 - grown) ** 2), turn = paused() ? 0 : now / 14000;
+      const style = getComputedStyle(canvas);
+      pen.clearRect(0, 0, size, size);
+      for (let day = 0; day < shown; day++) {
+        const out = Math.sqrt((day + 0.5) / days) * (size / 2 - 5), angle = day * GOLDEN + turn;
+        const x = size / 2 + Math.cos(angle) * out, y = size / 2 + Math.sin(angle) * out;
+        const near = Math.max(0, 1 - Math.hypot(x - mouse.x, y - mouse.y) / 44);
+        pen.fillStyle = day >= days - 7 ? style.accentColor : style.color;
+        pen.globalAlpha = 0.35 + 0.65 * (day / days);
+        pen.beginPath();
+        pen.arc(x, y, (size / 118) * (1 + near * 1.3), 0, 7);
+        pen.fill();
+      }
+      if (onScreen && !paused()) wake();
+    };
+    const wake = () => {
+      waiting ||= requestAnimationFrame(draw);
+    };
+
+    new ResizeObserver(() => {
+      const sharp = Math.min(devicePixelRatio || 1, 2);
+      size = canvas.clientWidth;
+      canvas.width = canvas.height = size * sharp;
+      pen.setTransform(sharp, 0, 0, sharp, 0, 0);
+      wake();
+    }).observe(canvas);
+    new IntersectionObserver(([seen]) => {
+      onScreen = seen.isIntersecting;
+      if (onScreen) wake();
+    }).observe(canvas);
+    canvas.addEventListener('pointermove', ({ offsetX, offsetY }) => Object.assign(mouse, { x: offsetX, y: offsetY }));
+    canvas.addEventListener('pointerleave', () => Object.assign(mouse, { x: -999, y: -999 }));
+    for (const event of ['theme', 'motion']) document.addEventListener(event, wake);
+  }
+</script>
+
+<style>
+  .french { width: 100%; aspect-ratio: 1; color: var(--ink); accent-color: var(--iris); }
+</style>

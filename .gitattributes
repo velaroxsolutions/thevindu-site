@@ -1,0 +1,4 @@
+# The same line endings on Windows, Mac and Linux.
+* text=auto eol=lf
+*.jpg binary
+*.png binary

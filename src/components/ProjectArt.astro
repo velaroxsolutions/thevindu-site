@@ -1,0 +1,88 @@
+---
+// Draws a project's picture. Pointing at it acts out what the project does.
+// Inside something with the class "broke", its points fall down instead.
+import { art } from './project-art.ts';
+
+interface Props { id: string }
+const { id } = Astro.props;
+
+/** A number between 0 and 1 that looks random but never changes. */
+const steady = (i: number, k: number) => {
+  const s = Math.sin(i * k) * 43758.5;
+  return s - Math.floor(s);
+};
+const fall = (y: number, i: number) =>
+  `--x:${Math.round((steady(i, 12.9) - 0.5) * 110)}px;--y:${Math.round(196 - y - steady(i, 78.2) ** 2 * 60)}px`;
+---
+<svg class="art" data-project={id} viewBox="0 0 360 200" aria-hidden="true">
+  {art(id).map((p, i) => (
+    <circle
+      class:list={[p.part, { hollow: p.hollow, bright: p.bright }]}
+      style={`${p.wait ? `--wait:${Math.round(p.wait)}ms;` : ''}${fall(p.y, i)}`}
+      cx={p.x.toFixed(1)}
+      cy={p.y.toFixed(1)}
+      r={(p.hollow ? p.r - 0.6 : p.r).toFixed(1)}
+    />
+  ))}
+</svg>
+
+<script>
+  document.querySelectorAll('.art').forEach((picture) => {
+    (picture.closest('a') ?? picture).addEventListener('pointerenter', () => {
+      if (picture.closest('.broke')) return;
+      picture.classList.add('play');
+      setTimeout(() => picture.classList.remove('play'), 2700);
+    });
+  });
+</script>
+
+<style>
+  .art { display: block; width: 100%; height: var(--height, 130px); }
+  circle { fill: var(--ink); transform-box: fill-box; transform-origin: center; transition: transform 0.9s cubic-bezier(0.5, 0, 0.3, 1); }
+  .hollow { fill: var(--surface); stroke: var(--hollow); stroke-width: 1.2; }
+  .bright { fill: var(--iris); }
+  :global(.broke) circle { transform: translate(var(--x), var(--y)); transition: transform 1s cubic-bezier(0.5, 0, 0.75, 0.4); }
+
+  /* Aperis: two people move closer and open up. */
+  .play .left { animation: closer-left 2.4s cubic-bezier(0.5, 0, 0.3, 1), open 2.4s var(--wait); }
+  .play .right { animation: closer-right 2.4s cubic-bezier(0.5, 0, 0.3, 1), open 2.4s var(--wait); }
+  .play .meet { animation: meet 2.4s; }
+  @keyframes closer-left { 45%, 65% { transform: translateX(15px); } }
+  @keyframes closer-right { 45%, 65% { transform: translateX(-15px); } }
+  @keyframes open { 35%, 60% { fill: var(--ink); } }
+  @keyframes meet { 45%, 65% { transform: scale(2.3); } }
+
+  /* Cadence: the queue goes out, column by column. */
+  .play .sent { animation: hop 0.8s var(--wait); }
+  .play .later { animation: swell 0.8s var(--wait); }
+  @keyframes hop { 45% { transform: translateY(-13px); } }
+  @keyframes swell { 45% { stroke: var(--ink); transform: scale(1.35); } }
+
+  /* motif: the saved edit gets used again. */
+  .play .saved { animation: reuse 0.9s var(--wait); }
+  @keyframes reuse { 45% { transform: translateY(-9px) scale(1.25); } }
+
+  /* Tic-tac-toe: it plays the winning move. */
+  .move { opacity: 0; }
+  .play .move { animation: move 2.5s; }
+  .play .line { animation: win 2.5s; }
+  @keyframes move {
+    0% { opacity: 0; transform: scale(0.2); }
+    18% { opacity: 1; transform: scale(1.5); }
+    28% { transform: none; fill: var(--ink); }
+    42%, 85% { opacity: 1; fill: var(--iris); transform: scale(1.15); }
+    100% { opacity: 0; fill: var(--iris); }
+  }
+  @keyframes win { 28% { fill: var(--ink); } 42%, 85% { fill: var(--iris); transform: scale(1.15); } }
+
+  /* Athenyx: the cards fan out. */
+  .play .back { animation: fan-back 2s; }
+  .play .front { animation: fan-front 2s; }
+  @keyframes fan-back { 45%, 60% { transform: translate(-26px, 6px); } }
+  @keyframes fan-front { 45%, 60% { transform: translate(26px, -10px); } }
+
+  /* Reflct: today reaches back to older days. */
+  .play .day { animation: hop 0.7s var(--wait); }
+  .play .link { animation: reach 1s var(--wait); }
+  @keyframes reach { 40% { transform: scale(2); fill: var(--iris); } }
+</style>

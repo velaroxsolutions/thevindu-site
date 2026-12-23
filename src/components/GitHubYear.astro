@@ -1,0 +1,64 @@
+---
+// A year of GitHub in points. Hollow is a day off, and a bigger point is a busier day.
+import type { Day } from '../live/github.ts';
+
+interface Props { days: Day[] }
+const { days } = Astro.props;
+
+const GAP = 22;
+const TOP = 26;
+const SIZES = [4.2, 6, 7.4, 8.8, 10];
+/** Phones only show the last few weeks, big enough to see. */
+const SHORT = 20;
+
+const dateOf = (day: Day) => new Date(`${day.date}T00:00:00Z`);
+const first = dateOf(days[0]).getUTCDay();
+const weeks = Math.ceil((days.length + first) / 7);
+const points = days.map((day, i) => ({ day, week: Math.floor((i + first) / 7), row: (i + first) % 7 }));
+const months = points
+  .filter(({ day, week }) => dateOf(day).getUTCDate() === 1 && week < weeks - 1)
+  .map(({ day, week }) => ({ week, name: dateOf(day).toLocaleDateString('en-CA', { timeZone: 'UTC', month: 'short' }).replace('.', '') }));
+const pretty = (day: Day) => dateOf(day).toLocaleDateString('en-CA', { timeZone: 'UTC', month: 'long', day: 'numeric' });
+const says = (day: Day) => {
+  if (!day.level) return `Nothing on ${pretty(day)}`;
+  if (day.count === null) return `Building on ${pretty(day)}`;
+  return `${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${pretty(day)}`;
+};
+---
+{[{ name: 'long', from: 0 }, { name: 'short', from: weeks - SHORT }].map(({ name, from }) => (
+  <svg class:list={['year', name]} viewBox={`${from * GAP} 0 ${(weeks - from) * GAP} ${TOP + 7 * GAP}`} aria-hidden="true">
+    {months.filter((m) => m.week >= from).map((m) => <text x={m.week * GAP} y="14">{m.name}</text>)}
+    {points.filter((p) => p.week >= from).map(({ day, week, row }) => (
+      <circle class={`level-${day.level}`} cx={week * GAP + GAP / 2} cy={TOP + row * GAP + GAP / 2} r={SIZES[day.level]} data-says={says(day)} />
+    ))}
+  </svg>
+))}
+
+<script>
+  // Pointing at a day says what happened, in the line under the big number.
+  document.querySelectorAll<SVGSVGElement>('.year').forEach((year) => {
+    const line = year.closest('.tile')!.querySelector<HTMLElement>('.says')!;
+    const usual = line.textContent;
+    year.addEventListener('pointermove', ({ target }) => {
+      line.textContent = (target as SVGElement).dataset.says ?? usual;
+    });
+    year.addEventListener('pointerleave', () => (line.textContent = usual));
+  });
+</script>
+
+<style>
+  .year { display: block; width: 100%; height: auto; }
+  .short { display: none; }
+  text { font: 500 13px var(--mono); fill: var(--muted); }
+  circle { fill: var(--colour); transform-box: fill-box; transform-origin: center; transition: scale 0.15s; }
+  circle:hover { scale: 1.35; }
+  .level-0 { fill: transparent; stroke: var(--line); stroke-width: 1.2; pointer-events: all; }
+  .level-1 { opacity: 0.55; }
+  .level-2 { opacity: 0.72; }
+  .level-3 { opacity: 0.88; }
+
+  @media (max-width: 720px) {
+    .long { display: none; }
+    .short { display: block; }
+  }
+</style>

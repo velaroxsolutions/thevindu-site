@@ -1,0 +1,13 @@
+---
+interface Props { words: string }
+const { words } = Astro.props;
+---
+<button class="look" type="button" aria-label={words} title={words} aria-expanded="false" aria-controls="search">
+  <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" /><path d="M10.8 10.8 15 15" /></svg>
+</button>
+
+<style>
+  .look { width: 40px; height: 40px; margin-right: -8px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+  svg { width: 18px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+  @media (scripting: none) { .look { display: none; } }
+</style>

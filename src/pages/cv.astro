@@ -1,0 +1,69 @@
+---
+// The résumé. The browser's own print turns it into a clean page of paper.
+import Page from '../components/Page.astro';
+import ShortVersion from '../components/ShortVersion.astro';
+import { resume, site } from '../check/words.ts';
+
+const { fullName } = site();
+const { summary, openTo, short, experience, projects, skills, education, awards, certificates, languages } = resume();
+---
+<Page title="Résumé" description={`${fullName}. ${short.study}. ${openTo}.`}>
+  <div class="wrap">
+    <h1 class="unseen">{fullName}, résumé</h1>
+    <article>
+      <ShortVersion onResume>
+        <button class="button quiet noprint" type="button" onclick="print()">Print</button>
+      </ShortVersion>
+      <section><p>{summary}</p></section>
+      <section>
+        <h2>Experience</h2>
+        {experience.map((j) => (
+          <div class="job">
+            <div class="top"><h3>{j.title}</h3><span>{j.when}</span></div>
+            <p>{j.place}</p>
+            <ul>{j.points.map((p) => <li>{p}</li>)}</ul>
+          </div>
+        ))}
+      </section>
+      {[{ name: 'Projects', jobs: projects }, { name: 'Education', jobs: education }].map(({ name, jobs }) => (
+        <section>
+          <h2>{name}</h2>
+          {jobs.map((j) => <div class="job"><div class="top"><h3>{j.title}</h3><span>{j.when}</span></div><p>{j.line}</p></div>)}
+        </section>
+      ))}
+      <section><h2>Skills</h2><dl>{skills.map((s) => <><dt>{s.name}</dt><dd>{s.line}</dd></>)}</dl></section>
+      <section><h2>Awards and leadership</h2>{awards.map((a) => <p><b>{a.name}</b>, {a.line}</p>)}</section>
+      <section><h2>Certificates</h2>{certificates.map((c) => <p><b>{c.name}</b>, {c.line}</p>)}</section>
+      <section><h2>Languages</h2><dl>{languages.map((l) => <><dt>{l.name}</dt><dd>{l.line}</dd></>)}</dl></section>
+    </article>
+  </div>
+</Page>
+
+<style>
+  .wrap { padding-top: 28px; }
+  article { max-width: 940px; margin-bottom: 60px; padding: clamp(24px, 5vw, 64px); background: var(--surface); }
+  section { padding-top: 34px; }
+  h2 { margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 1.15rem; }
+  h3 { font: 600 1.05rem/1.5 var(--body); letter-spacing: 0; }
+  .job + .job { margin-top: 20px; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 24px; }
+  .top span { font: 500 0.8125rem/1.5 var(--mono); color: var(--muted); }
+  ul { margin-top: 6px; padding-left: 1.2em; list-style: disc; }
+  dl { display: grid; grid-template-columns: 170px 1fr; gap: 8px 24px; }
+  dt { color: var(--muted); }
+
+  @media (max-width: 720px) {
+    dl { grid-template-columns: 1fr; gap: 2px; }
+    dd { margin-bottom: 10px; }
+  }
+  @media print {
+    article { max-width: none; margin: 0; padding: 0; font-size: 11.5px; line-height: 1.45; }
+    section { padding-top: 9px; }
+    h2 { margin-bottom: 6px; padding-bottom: 3px; break-after: avoid; }
+    h3, .top span { font-size: 11.5px; }
+    .job { break-inside: avoid; }
+    .job + .job { margin-top: 8px; }
+    dl { grid-template-columns: 120px 1fr; gap: 2px 20px; break-inside: avoid; }
+    dd { margin: 0; }
+  }
+</style>

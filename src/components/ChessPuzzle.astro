@@ -1,0 +1,114 @@
+---
+// A small chess board. White can win in one move.
+---
+<div class="board" role="group" aria-label="Chess board"></div>
+<div class="talk">
+  <slot />
+  <p class="result" aria-live="polite">White to move. Checkmate in one.</p>
+  <button class="button another" type="button" hidden>Another one</button>
+</div>
+
+<script>
+  import { PUZZLES } from './chess-puzzles.ts';
+
+  const NAMES: Record<string, string> = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+  const SHAPES: Record<string, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  const board = document.querySelector<HTMLElement>('.board')!;
+  const result = document.querySelector<HTMLElement>('.result')!;
+  const another = document.querySelector<HTMLButtonElement>('.another')!;
+
+  let number = 0, picked = '', solved = false;
+  let pieces: Record<string, string> = {};
+
+  /** "6k1/5ppp" means: six empty squares, a black king, one empty square, then the next row. */
+  const readBoard = (words: string) => {
+    const found: Record<string, string> = {};
+    words.split('/').forEach((row, r) => {
+      let column = 0;
+      for (const sign of row) {
+        if (Number(sign)) column += Number(sign);
+        else found['abcdefgh'[column++] + (8 - r)] = sign;
+      }
+    });
+    return found;
+  };
+
+  const draw = (focus = '') => {
+    const { moves } = PUZZLES[number];
+    const squares = [8, 7, 6, 5, 4, 3, 2, 1].flatMap((row) => [...'abcdefgh'].map((column) => column + row));
+    board.replaceChildren(...squares.map((square, i) => {
+      const piece = pieces[square], white = piece === piece?.toUpperCase();
+      const canGo = Boolean(picked) && moves[picked].includes(square);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.square = square;
+      button.textContent = piece ? `${SHAPES[piece.toLowerCase()]}\uFE0E` : '';
+      button.tabIndex = !solved && (moves[square] || canGo) ? 0 : -1;
+      button.classList.toggle('dark', (i + Math.floor(i / 8)) % 2 === 1);
+      button.classList.toggle('picked', square === picked);
+      button.classList.toggle('open', canGo);
+      if (piece) button.classList.add(white ? 'white' : 'black');
+      const says = piece ? `, ${white ? 'white' : 'black'} ${NAMES[piece.toLowerCase()]}` : '';
+      button.setAttribute('aria-label', `${square}${says}${canGo ? ', move here' : ''}`);
+      return button;
+    }));
+    if (focus) board.querySelector<HTMLElement>(`[data-square=${focus}]`)?.focus({ preventScroll: true });
+  };
+
+  const load = () => {
+    pieces = readBoard(PUZZLES[number].board);
+    picked = '';
+    solved = false;
+    another.hidden = true;
+    result.textContent = 'White to move. Checkmate in one.';
+    draw();
+  };
+
+  board.addEventListener('click', ({ target }) => {
+    const square = (target as Element).closest<HTMLElement>('[data-square]')?.dataset.square;
+    if (!square || solved) return;
+    const { moves, mate } = PUZZLES[number];
+    if (!picked || !moves[picked].includes(square)) {
+      picked = moves[square] && square !== picked ? square : '';
+      return draw(square);
+    }
+    if (picked !== mate[0] || square !== mate[1]) {
+      picked = '';
+      result.textContent = 'Legal, but the king gets away. Try again.';
+      return draw(square);
+    }
+    pieces[square] = pieces[picked];
+    delete pieces[picked];
+    picked = '';
+    solved = true;
+    result.textContent = 'Checkmate. Nice.';
+    another.hidden = false;
+    draw();
+    another.focus({ preventScroll: true });
+  });
+  another.addEventListener('click', () => {
+    number = (number + 1) % PUZZLES.length;
+    load();
+  });
+  load();
+</script>
+
+<style>
+  .board { display: grid; grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); aspect-ratio: 1; }
+  .board :global(button) { position: relative; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; background: var(--square-pale); font: 400 clamp(20px, 2.5vw, 29px)/1 'Segoe UI Symbol', 'Noto Sans Symbols2', 'Apple Symbols', 'DejaVu Sans', sans-serif; cursor: default; }
+  .board :global(.dark) { background: var(--square); }
+  .board :global(.black) { color: var(--night); }
+  .board :global(.white) { color: var(--paper); -webkit-text-stroke: 3px var(--night); paint-order: stroke fill; cursor: pointer; }
+  .board :global(.picked) { background: var(--iris); }
+  .board :global(.open) { cursor: pointer; }
+  .board :global(.open::after) { content: ''; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: var(--iris); }
+  .board :global(.open.black::after) { width: 86%; height: 86%; border: 3px solid var(--iris); background: none; }
+  .result { min-height: 3.2em; margin: 16px 0 14px; font-weight: 600; color: var(--ink); }
+  @media (scripting: none) { .board, .result { display: none; } }
+
+  @media (max-width: 720px) {
+    .board { width: min(100%, 340px); }
+    .board :global(button) { font-size: 30px; }
+    .result { min-height: 0; }
+  }
+</style>

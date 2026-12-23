@@ -1,0 +1,31 @@
+---
+// Switches between light and dark. Until someone uses it, the site follows their device.
+---
+<button class="theme" type="button" aria-label="Dark mode" aria-pressed="false"><i></i></button>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>('.theme')!;
+  const device = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : device.matches);
+
+  const update = () => {
+    button.setAttribute('aria-pressed', String(isDark()));
+    document.dispatchEvent(new Event('theme'));
+  };
+
+  button.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch { /* storage is off */ }
+    update();
+  });
+  device.addEventListener('change', update);
+  update();
+</script>
+
+<style>
+  .theme { width: 40px; height: 40px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+  i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); transition: rotate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .theme[aria-pressed='true'] i { rotate: 180deg; }
+  @media (scripting: none) { .theme { display: none; } }
+</style>
