@@ -1,13 +1,17 @@
 // Starts the planet, and draws a new picture for every frame.
 import type { World } from '../world/types.ts';
-import { createCamera } from './camera.ts';
+import { createCamera, facingIsland, isPhone } from './camera.ts';
+import { createCrane } from './crane.ts';
 import { createGround } from './ground.ts';
 import { createHands } from './hands.ts';
 import { spellName } from './name.ts';
 import { createPainter } from './paint.ts';
+import { isCovered, plotsFor } from './plots.ts';
 import { createRing } from './ring.ts';
 import { colourOf, Scene } from './scene.ts';
 import { createSigns } from './signs.ts';
+import { turner } from './sphere.ts';
+import { createStanding } from './standing.ts';
 import { createStops } from './stops.ts';
 
 export function startPlanet(root: HTMLElement, { islands }: World) {
@@ -17,10 +21,14 @@ export function startPlanet(root: HTMLElement, { islands }: World) {
   const scene = new Scene();
 
   // ---- Everything made of dots ----
-  const ground = createGround(islands, innerWidth < 760 ? 1500 : 2300);
+  const plots = islands.map((island) => plotsFor(island, isPhone(innerWidth)));
+  const arriving = islands.map((island) => turner(facingIsland(island)));
+  const ground = createGround(islands, innerWidth < 760 ? 1500 : 2300, (place, i) => isCovered(arriving[i](place), plots[i]));
   const signs = createSigns(layer, islands, headline);
+  const standing = createStanding(layer, islands, plots);
+  const cranes = islands.map((island) => (island.crane ? createCrane(island, colourOf(island.colour)) : null));
   const ring = createRing(document.querySelector<HTMLElement>('.ring')!, islands.map((i) => colourOf(i.colour)));
-  const name = spellName(ring.wrap([...ground.dots, ...signs.dots]), 'thev');
+  const name = spellName(ring.wrap([...ground.dots, ...signs.dots, ...standing.dots, ...cranes.flatMap((c) => c?.dots ?? [])]), 'thev');
   const paint = createPainter(find<HTMLCanvasElement>('canvas'), name.dots);
   if (!paint) return; // no graphics: the page reads fine without the planet
 
@@ -48,9 +56,12 @@ export function startPlanet(root: HTMLElement, { islands }: World) {
       hands.speed *= 1 - scene.ease(3);
     }
     const position = stops.where(scene.moving);
-    camera.update(scene, position, hands.holding);
-    ground.focus(position.at.island);
-    signs.update(scene, position.at.id === 'front' && name.share() > 0.9);
+    const arrived = camera.update(scene, position, hands.holding);
+    const { id, island } = position.at;
+    ground.focus(island);
+    signs.update(scene, id === 'front' && name.share() > 0.9);
+    standing.update(scene, island, arrived);
+    cranes.forEach((crane) => crane?.update(scene, island >= 0));
     ring.update(scene);
 
     const { x, y, radius } = scene.view;

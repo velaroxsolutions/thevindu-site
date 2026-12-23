@@ -3,7 +3,8 @@ import type { Island } from '../world/types.ts';
 import { apart, evenly, latOf, lonOf, onBall, type Vec } from './sphere.ts';
 import { colourOf, dotScale, type Dot, type Scene, type Spot } from './scene.ts';
 
-export function createGround(islands: Island[], count: number) {
+/** `covered` says which places stay empty, because a landmark stands in front of them. */
+export function createGround(islands: Island[], count: number, covered: (place: Vec, island: number) => boolean) {
   /** How much of each island is above the water, from 0 to 1. */
   const grown = islands.map((i) => (i.past ? 0 : 1));
   /** The island you're at, or -1. The others fade a little. */
@@ -14,6 +15,7 @@ export function createGround(islands: Island[], count: number) {
   const dots = evenly(count).flatMap((place, i): Dot[] => {
     const { island, out } = islandUnder(place, islands, middles);
     if (island < 0) return i % 2 ? [] : [sea(place)]; // the sea has half as many dots
+    if (covered(place, island)) return [];
 
     const water = sea(place), colour = colours[island], glimmer = Math.random() * 6.3;
     return [

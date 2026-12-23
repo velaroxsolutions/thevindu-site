@@ -22,6 +22,8 @@ export type Island = Place & {
   name: string;
   colour: string;
   sign: string;
+  /** A turning crane, for the island where things are being built. */
+  crane: boolean;
   /** True for an island that only exists on the timeline. */
   past: boolean;
   landmarks: Landmark[];

@@ -86,16 +86,15 @@ export function createCamera(islands: Island[], headline: HTMLElement) {
       };
       now ??= goal;
       const step = scene.ease(holding ? 30 : 9);
-      const left = shortWay(goal.yaw - now.yaw);
       now = {
         x: mix(now.x, goal.x, step),
         y: mix(now.y, goal.y, step),
         radius: mix(now.radius, goal.radius, step),
-        yaw: now.yaw + left * step,
+        yaw: now.yaw + shortWay(goal.yaw - now.yaw) * step,
         tilt: mix(now.tilt, goal.tilt, step),
       };
       scene.setView(now);
-      return Math.abs(left) < 0.12;
+      return Math.abs(shortWay(goal.yaw - now.yaw)) < 0.12;
     },
   };
 }

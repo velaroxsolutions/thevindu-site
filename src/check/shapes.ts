@@ -52,6 +52,7 @@ export const islands = z
       name: text,
       colour,
       sign: text,
+      crane: z.boolean().default(false),
       from: z.enum(['items', 'lessons', 'projects', 'research']).default('items'),
       line: text.optional(),
       more: button.optional(),

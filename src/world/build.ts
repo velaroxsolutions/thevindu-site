@@ -32,11 +32,12 @@ export function buildWorld(facts: Facts): World {
   const past = words.filter((i) => i.past).length;
   const places = placeIslands(words.length - past, past);
 
-  const islands = words.map(({ id, name, colour, sign, past, until, from, items }, i) => ({
+  const islands = words.map(({ id, name, colour, sign, crane, past, until, from, items }, i) => ({
     id,
     name,
     colour,
     sign,
+    crane,
     past,
     ...places[i],
     landmarks: from === 'items' ? items.map((item) => ({ page: `/#${id}`, until, ...item })) : sources[from](),

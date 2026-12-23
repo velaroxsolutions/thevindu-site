@@ -78,6 +78,9 @@ A mistake stops the build with a message like `src/words/islands.yaml, line 34: 
 | `ground` | The dots that make the sea and the islands |
 | `drawings` | The rook, the hammer and every other small picture |
 | `landmarks` | Builds one flag or tree out of dots |
+| `plots` | Decides where each landmark stands, so none overlap |
+| `standing` | Shows the landmarks and their names, and lights up the matching row |
+| `crane` | The turning crane on Now |
 | `signs` | One sign and one name per island, for the front page |
 | `name` | Spells “thev” once per visit, then becomes the planet |
 | `stops` | Knows which stop the page is at, from how far it’s scrolled |
@@ -88,7 +91,7 @@ A mistake stops the build with a message like `src/words/islands.yaml, line 34: 
 
 **The main idea:** a dot is a small rule. Given the scene right now, it says where it is and how it looks. The ground, the flags and the threads are all lists of dots, and `paint` draws them without knowing which is which. So a new kind of thing on the planet never means touching the drawing code.
 
-`sphere` is pure maths: same input, same answer, nothing on screen. That makes it the easiest to test and to understand first.
+`sphere` and `plots` are pure maths: same input, same answer, nothing on screen. That makes them the easiest to test and to understand first.
 
 ## Adding to the planet
 

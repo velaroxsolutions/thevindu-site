@@ -5,6 +5,7 @@
 #   name     what people read
 #   colour   any colour, as # and six letters or numbers
 #   sign     the drawing that stands for the whole island on the front page
+#   crane    true puts a turning crane on it (you can leave this out)
 #   from     where its landmarks come from: lessons, projects or research. Leave it out to list them under items.
 #   line     one sentence on its side screen (you can leave this out)
 #   more     the link under its side screen (you can leave this out)
@@ -22,6 +23,7 @@
   name: Now
   colour: "#6A4DFF"
   sign: hammer
+  crane: true
   items:
     - { title: Aperis for the web, drawing: browser, line: Researching it, page: /projects/aperis, tags: [now] }
     - { title: Curriculum developer, drawing: book, line: My co-op job, page: /cv, since: 2026-09, tags: [now] }
