@@ -1,0 +1,91 @@
+# My projects, in the order they show. The first one gets the big card.
+#
+#   drawing   its flag on the planet (the names are in drawings.yaml)
+#   since     when its flag goes up on the timeline. Without it, it only shows at Now.
+#   worked    the line behind "What worked", and didnt is the one behind "What broke"
+#   earlier   true moves it to the small list of earlier projects
+#
+# To write more about one, add this under its links:
+#   story:
+#     - heading: The problem
+#       words: Your words here. Leave an empty line between paragraphs.
+
+- id: aperis
+  title: Aperis
+  drawing: circles
+  tags: [app, startup]
+  when: Since April 2026
+  since: 2026-04
+  built: Built with AI, directed and shipped by me
+  line: A dating app where you get to know someone before you see them.
+  worked: I got it built and onto the App Store.
+  didnt: My posts got views but barely any signups, so I’m rethinking it for the web.
+  tools: [React Native, Expo, FastAPI, Firestore]
+  links:
+    - { words: Aperis website, page: https://aperis.velarox.app }
+
+- id: cadence
+  title: Cadence
+  drawing: calendar
+  tags: [app, social media]
+  when: "2026"
+  built: Built with AI, directed and shipped by me
+  line: A free scheduler for posting to many accounts.
+  worked: Posts go out with my laptop closed.
+  didnt: It can’t post to X, because X charges for access.
+  tools: [React, FastAPI, OAuth, Tauri]
+  links:
+    - { words: Code on GitHub, page: https://github.com/thevindun/cadence }
+
+- id: motif
+  title: motif
+  drawing: timeline
+  tags: [app, video, free]
+  when: "2026"
+  built: Built with AI, directed and shipped by me
+  line: A free video editor in your browser. Save an edit once, reuse it with one key.
+  worked: A first version is live, and it runs in the browser.
+  didnt: It’s an early version, and I still need to review it properly.
+  links:
+    - { words: Open motif, page: https://motif.velarox.app }
+
+- id: tic-tac-toe
+  title: Tic-tac-toe agent
+  drawing: tictactoe
+  tags: [AI, game]
+  when: January to February 2026
+  since: 2026-01
+  built: Built with AI, directed and shipped by me
+  line: An AI that learned the game by playing itself.
+  worked: It never loses.
+  didnt: It’s a simple project, and not something anyone would use at work.
+  tools: [Python, Gymnasium, MaskablePPO, React, FastAPI]
+  links:
+    - { words: Code on GitHub, page: https://github.com/thevindun/tic-tac-toe }
+
+- id: athenyx
+  earlier: true
+  title: Athenyx
+  drawing: cards
+  tags: [app, AI, school]
+  when: July 2025 to January 2026
+  since: 2025-07
+  built: Built with AI, directed and shipped by me
+  line: A study platform with flashcards, synced to-dos and an AI assistant.
+  worked: It put the tools a student needs in one place.
+  didnt: I trained a model to read course outlines, and it wasn’t the most useful part.
+  tools: [Next.js, React, Firebase, BERT]
+  links:
+    - { words: Athenyx website, page: https://athenyx.velaroxsolutions.com }
+
+- id: reflct
+  earlier: true
+  title: Reflct
+  drawing: journal
+  tags: [app, AI, journal]
+  when: "2026"
+  built: Built with AI, directed and shipped by me
+  line: A journal that remembers what you wrote before.
+  worked: It connects today’s entry to older ones.
+  didnt: Every summary it saves loses some detail.
+  tools: [React, FastAPI, Claude API]

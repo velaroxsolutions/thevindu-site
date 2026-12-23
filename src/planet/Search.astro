@@ -1,0 +1,98 @@
+---
+// The search box. It opens from its button in the menu or with /, and closes with Escape.
+interface Props { words: { button: string; topics: string[]; none: string } }
+const { words } = Astro.props;
+---
+<form class="search" id="search" role="search" data-none={words.none} hidden>
+  <input type="search" aria-label={words.button} placeholder={words.button} autocomplete="off" />
+  <div class="drop">
+    <div class="topics">{words.topics.map((t) => <button type="button">#{t}</button>)}</div>
+    <div class="found" aria-live="polite"></div>
+  </div>
+</form>
+
+<script>
+  import type { World } from '../world/types.ts';
+  import { search } from './search.ts';
+
+  const form = document.querySelector<HTMLFormElement>('.search')!;
+  const button = document.querySelector<HTMLButtonElement>('.look')!;
+  const input = form.querySelector('input')!;
+  const topics = form.querySelector<HTMLElement>('.topics')!;
+  const found = form.querySelector<HTMLElement>('.found')!;
+  const { islands }: World = JSON.parse(document.querySelector('.world')!.textContent!);
+
+  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '') =>
+    Object.assign(document.createElement(tag), { textContent: text });
+
+  const update = () => {
+    const words = input.value.trim();
+    topics.hidden = Boolean(words);
+    found.replaceChildren();
+    if (!words) return;
+    const list = search(words, islands);
+    const count = list.length === 1 ? '1 thing' : `${list.length} things`;
+    found.append(make('p', list.length ? count : form.dataset.none));
+    for (const { title, line, page } of list) {
+      const link = make('a');
+      link.href = page;
+      link.append(make('b', title), make('span', line));
+      link.addEventListener('click', () => open(false));
+      found.append(link);
+    }
+  };
+  const open = (on: boolean) => {
+    form.hidden = !on;
+    button.setAttribute('aria-expanded', String(on));
+    if (on) return input.focus({ preventScroll: true });
+    input.value = '';
+    update();
+  };
+
+  input.addEventListener('input', update);
+  button.addEventListener('click', () => open(Boolean(form.hidden)));
+  topics.querySelectorAll('button').forEach((topic) =>
+    topic.addEventListener('click', () => {
+      input.value = topic.textContent!;
+      update();
+      input.focus();
+    }),
+  );
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    found.querySelector('a')?.click();
+  });
+
+  const outside = (target: EventTarget | null) => target instanceof Node && !form.contains(target) && !button.contains(target);
+  document.addEventListener('pointerdown', ({ target }) => outside(target) && open(false));
+  form.addEventListener('focusout', ({ relatedTarget }) => outside(relatedTarget) && open(false));
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !form.hidden) {
+      open(false);
+      button.focus();
+    }
+    const typing = (event.target as Element).closest?.('input, textarea, dialog');
+    if (event.key === '/' && !typing) {
+      event.preventDefault();
+      open(true);
+    }
+  });
+</script>
+
+<style>
+  .search { position: fixed; z-index: 12; top: 74px; right: max(var(--pad), calc((100vw - var(--max)) / 2)); width: min(380px, calc(100vw - var(--pad) * 2)); background: var(--surface); box-shadow: 0 10px 34px color-mix(in srgb, var(--night) 18%, transparent); }
+  input { width: 100%; height: 54px; padding: 0 18px; border: 0; border-bottom: 1px solid var(--hair); background: none; color: var(--ink); font: inherit; outline-offset: -3px; }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  .drop { max-height: min(420px, 60svh); overflow-y: auto; }
+  .topics { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px; }
+  .topics button { min-height: 40px; padding: 0 15px; border: 1px solid var(--line); border-radius: 99px; background: none; font-size: 0.92rem; }
+  .topics button:hover { border-color: var(--ink); }
+  .found :global(p) { padding: 12px 18px 8px; font-size: 0.9rem; color: var(--muted); }
+  .found :global(a) { display: grid; gap: 1px; padding: 11px 18px; border-top: 1px solid var(--hair); text-decoration: none; }
+  .found :global(a:is(:hover, :focus-visible)) { background: var(--mist); outline-offset: -2px; }
+  .found :global(span) { font-size: 0.9rem; line-height: 1.4; color: var(--muted); }
+
+  @media (max-width: 720px) {
+    .search { top: 62px; }
+  }
+</style>
