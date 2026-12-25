@@ -100,7 +100,7 @@ const number = z.strictObject({ line: text, short: text, page });
 
 export const pages = z.strictObject({
   lessons: heading,
-  research: heading.extend({ notes: button.extend({ line: text }) }),
+  research: heading,
   projects: heading.extend({ worked: text, broke: text, didnt: text, earlier: text }),
   about: heading.extend({
     intro: text,
