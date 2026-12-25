@@ -1,6 +1,6 @@
 # Decisions
 
-Every big choice, with the reason, so nobody has to guess later. A one-way door is hard to undo, so we slow down for it. A two-way door is easy to change, so we move fast. Agreed on December 22, 2026, with 19 to 22 added while building.
+Every big choice, with the reason, so nobody has to guess later. A one-way door is hard to undo, so we slow down for it. A two-way door is easy to change, so we move fast. Agreed on December 22, 2026, with 19 to 23 added while building.
 
 | # | Decision | Why | Door |
 | --- | --- | --- | --- |
@@ -26,3 +26,4 @@ Every big choice, with the reason, so nobody has to guess later. A one-way door 
 | 20 | A test enforces the code map | A rule nobody checks gets broken by accident | Two-way |
 | 21 | No “Latest” line | It needed someone to keep a log, and an old update makes a site look abandoned | Two-way |
 | 22 | The planet finds a place for each island | Nobody has to work out angles to add one. It goes up to about 12 islands before the build says it’s full | Two-way |
+| 23 | No link to my reading notes | The research posts stand on their own. My reading library is still public, and I share it by link | Two-way |
