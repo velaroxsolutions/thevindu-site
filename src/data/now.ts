@@ -3,7 +3,7 @@
 export const NOW = {
   updated: '2026-10-01',
   // The one line people read first. Keep it to what's true this week.
-  headline: 'Working a co\u2011op term, growing Aperis, and getting through CMPUT 379.', // VERIFY: draft
+  headline: 'Working a co\u2011op term, growing Aperis, and getting through CMPUT 291.', // VERIFY: draft
   // Short lines only, and nothing the cells around it already say (term, chess, French have their own).
   items: [
     { label: 'Work', lane: 'study', text: 'Junior curriculum developer, University of Alberta', chip: 'co-op', href: '/cv' },
